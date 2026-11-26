@@ -1,35 +1,23 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { LINKS } from '../data/links.js'
 import './NavBar.css'
 
-function GithubIcon() {
-    return (
-        <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .3.2.66.79.55A10.51 10.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-        </svg>
-    )
-}
-
-function LinkedinIcon() {
-    return (
-        <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z" />
-        </svg>
-    )
-}
-
+// Minimalne menu u góry: same napisy. Na /contact (ciemne tło) przełącza się na jasny wariant.
 export default function NavBar() {
+    const { pathname, hash } = useLocation()
+    const dark = pathname === '/contact'
+    const solid = pathname !== '/' && !dark   // podstrony się przewijają — menu dostaje tło pod tekstem
+    const onProjects = pathname === '/' && hash === '#projects'
+
     return (
-        <nav className="nav-bar" aria-label="Main">
-            <Link to="/#projects" className="nav-btn">/projects/</Link>
-            <Link to="/about" className="nav-btn">/about_me/</Link>
-            <a href={LINKS.cv} className="nav-btn" target="_blank" rel="noreferrer" aria-label="CV (PDF)">[ CV ]</a>
-            <a href={LINKS.github} className="nav-btn nav-btn--icon" aria-label="GitHub" target="_blank" rel="noreferrer">
-                <GithubIcon />
-            </a>
-            <a href={LINKS.linkedin} className="nav-btn nav-btn--icon" aria-label="LinkedIn" target="_blank" rel="noreferrer">
-                <LinkedinIcon />
-            </a>
+        <nav className={`nav-bar side-pad${dark ? ' nav-bar--dark' : ''}${solid ? ' nav-bar--solid' : ''}`} aria-label="Main">
+            <Link to="/" className="nav-name">Kamil Kula</Link>
+            <ul className="nav-links">
+                <li><Link to="/#projects" className={`nav-link${onProjects ? ' is-current' : ''}`}>Projects</Link></li>
+                <li><NavLink to="/about" className={({ isActive }) => `nav-link${isActive ? ' is-current' : ''}`}>About</NavLink></li>
+                <li><NavLink to="/contact" className={({ isActive }) => `nav-link${isActive ? ' is-current' : ''}`}>Contact</NavLink></li>
+                <li><a href={LINKS.cv} className="nav-link" target="_blank" rel="noreferrer" aria-label="CV (PDF, opens in new tab)">CV ↗</a></li>
+            </ul>
         </nav>
     )
 }

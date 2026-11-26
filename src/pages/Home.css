@@ -1,26 +1,64 @@
 /* =========================================================
-   Strona główna (Home.jsx)
-   Doto = tylko nagłówki (.h-display), Space Grotesk = cała reszta.
-   Hero i kafle mają własne pliki w components/.
+   Strona główna (Home.jsx): dwie sekcje po 100svh na „taśmie”,
+   która przesuwa się o jeden ekran. Dokument się nie przewija.
    ========================================================= */
+html.is-fullpage, html.is-fullpage body{
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
 .home{
+    --ease-section: cubic-bezier(.76, 0, .24, 1);
+    position: fixed; inset: 0;
+    overflow: clip;                 /* clip, nie hidden — fokus nie może „przewinąć” kontenera */
     font-family: 'Space Grotesk', sans-serif;
     letter-spacing: -0.01em;
 }
+.home.no-anim, .home.no-anim *{ transition: none !important; }
 
-/* ---------- Kontakt (stopka) ---------- */
-.halftone{
-    background-color: var(--dark-green);
-    background-repeat: repeat;
-    background-size: 520px 293px;
+.home-track{
+    height: 100%;
+    transition: transform 1s var(--ease-section);
 }
-.contact-section{
-    padding-top: 80px; padding-bottom: calc(64px + var(--nav-h));
-    color: var(--off-white);
-    display: flex; flex-direction: column; gap: 20px;
+.home[data-section="1"] .home-track{ transform: translateY(-100%); }
+
+.home-section{
+    position: relative;
+    height: 100%;
+    overflow: clip;
 }
-.contact-label{ font-size: 13px; color: var(--lime); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
-.contact-title{ font-size: clamp(40px, 6vw, 84px); line-height: 1; margin: 0; color: var(--lime); }
-.contact-text{ margin: 0; font-size: 18px; max-width: 50ch; }
-.contact-section .contact-ctas a{ font-size: 15px; }
-.contact-copy{ margin: 32px 0 0; font-size: 12px; opacity: 0.7; }
+
+/* ---------- Hero: przy odjeździe zostaje lekko w tyle i przygasa (paralaksa) ---------- */
+.home-section--hero .hero-inner{
+    transition: transform 1s var(--ease-section), opacity 0.8s ease;
+}
+.home-section--hero:not(.is-active) .hero-inner{
+    transform: translateY(35vh) scale(0.94);
+    opacity: 0;
+}
+
+/* ---------- Projekty: wjeżdżają od dołu ---------- */
+.home-section--projects .projects-head,
+.home-section--projects .tiles-viewport,
+.home-section--projects .rail{
+    transition: transform 1s var(--ease-section), opacity 0.8s ease;
+}
+.home-section--projects:not(.is-active) .projects-head{ transform: translateY(15vh); opacity: 0; }
+.home-section--projects:not(.is-active) .tiles-viewport{ transform: translateY(30vh); opacity: 0; }
+.home-section--projects:not(.is-active) .rail{ opacity: 0; }
+.home-section--projects.is-active .tiles-viewport{ transition-delay: 0.08s; }
+.home-section--projects.is-active .rail{ transition-delay: 0.3s; }
+
+/* ---------- Podpowiedź „scroll ↓” na dole hero ---------- */
+@keyframes home-hint-bob{ 50%{ transform: translate(-50%, 6px); } }
+.home-hint{
+    all: unset; cursor: pointer;
+    position: absolute; left: 50%; bottom: 20px;
+    transform: translateX(-50%);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dark-green);
+    animation: home-hint-bob 1.6s ease-in-out infinite;
+    transition: opacity 0.3s;
+}
+.home-hint.is-hidden{ opacity: 0; pointer-events: none; }

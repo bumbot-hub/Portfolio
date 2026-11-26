@@ -5,7 +5,7 @@
    ========================================================= */
 
 :root{
-  --nav-h: 104px; /* wysokość przyklejonej dolnej nawigacji — tyle miejsca zostawiamy na dole stron */
+  --nav-h: 72px; /* wysokość menu u góry — tyle miejsca zostawiamy na górze stron */
   --pad: clamp(20px, 10vw, 192px);
   --lime: #D4FF3D;
   --green: #ADE065;
@@ -18,7 +18,7 @@
   --card-bg: #F4F4EF;
 }
 @media (max-width: 640px){
-  :root{ --nav-h: 64px; }
+  :root{ --nav-h: 56px; }
 }
 
 /* ---------- Base ---------- */

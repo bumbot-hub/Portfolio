@@ -3,9 +3,8 @@
 .hero{
     min-height: 100svh;
     display: flex; align-items: center;
-    padding-top: 64px;
-    padding-bottom: calc(var(--nav-h) + 48px);     /* miejsce na dolną nawigację */
-    border-bottom: 2.5px solid var(--ink);
+    padding-top: var(--nav-h);                     /* miejsce na menu u góry */
+    padding-bottom: 48px;
     font-family: 'Space Grotesk', sans-serif;
 }
 .hero-inner{
@@ -45,5 +44,5 @@
 }
 
 @media (max-width: 640px){
-    .hero{ padding-top: 48px; padding-bottom: calc(var(--nav-h) + 32px); }
+    .hero{ padding-bottom: 32px; }
 }

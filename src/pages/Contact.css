@@ -1,0 +1,20 @@
+/* ---------- Kontakt: osobna zakładka, cały ekran ---------- */
+.contact{
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: calc(var(--nav-h) + 32px); padding-bottom: 32px;
+    background: var(--dark-green);
+    color: var(--off-white);
+    font-family: 'Space Grotesk', sans-serif;
+}
+.contact-inner{
+    width: 100%; max-width: 1200px; margin: auto;
+    display: flex; flex-direction: column; gap: 20px;
+    animation: contact-in 0.7s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes contact-in{ from{ opacity: 0; transform: translateY(40px); } }
+.contact-label{ font-size: 13px; color: var(--lime); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.contact-title{ font-size: clamp(44px, 8vw, 120px); line-height: 1; margin: 0; color: var(--lime); }
+.contact-text{ margin: 0; font-size: clamp(17px, 1.6vw, 22px); max-width: 50ch; }
+.contact .contact-ctas a{ font-size: 15px; }
+.contact-copy{ width: 100%; max-width: 1200px; margin: 0 auto; font-size: 12px; opacity: 0.7; }

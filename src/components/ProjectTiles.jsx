@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import ProgressRail from './ProgressRail.jsx'
 import './ProjectTiles.css'
 
 const BASE = import.meta.env.BASE_URL
+const EASE = 0.12      // wygładzanie przewijania (0–1, mniej = płynniej/wolniej)
+const COPIES = 3       // ile razy powtarzamy siatkę — wystarczy, żeby w dół nigdy nie było „końca”
+const MAIN = 0         // kopia, która jest „prawdziwa” (fokus, czytniki ekranu); reszta jest inert
+
+// Pozycja siatki zapamiętana między wejściami — po powrocie z podstrony kafle stoją tam, gdzie je zostawiono.
+let lastOffset = 0
 
 // Wideo (mp4/webm) albo obrazek/GIF na kaflu; bez pliku — animowany placeholder.
 function TileMedia({ src, label }) {
@@ -25,8 +32,8 @@ function ProjectTile({ project, rail }) {
         >
             <TileMedia src={project.media} label={project.imageLabel || project.heading} />
             <span className="tile-meta">
-        <span className="tile-title h-display">{project.tileTitle || project.heading}</span>
-      </span>
+                <span className="tile-title h-display">{project.tileTitle || project.heading}</span>
+            </span>
         </Link>
     )
 }
@@ -63,52 +70,102 @@ function buildItems(projects, logos, order) {
     return items
 }
 
-export default function ProjectTiles({ projects, logos = [], order = [] }) {
+// Siatka kafli w oknie o wysokości ekranu, przewijana w nieskończonej pętli.
+// W dół pętla bez końca; w górę siatka ma początek (atTop) — stamtąd Home.jsx wraca do hero.
+// Po zatrzymaniu pozycja wraca do pierwszego okrążenia, więc do początku zawsze jest max. jedna długość siatki.
+// Przewijaniem steruje Home.jsx przez `ref`: scrollBy / atTop / pageHeight. `onUp` wraca do hero.
+export default function ProjectTiles({ projects, logos = [], order = [], onUp, ref }) {
     const items = buildItems(projects, logos, order)
     const orderedProjects = items.filter((it) => !it.isLogo).map((it) => it.data)
-    const sectionRef = useRef(null)
+
+    const viewportRef = useRef(null)
+    const stackRef = useRef(null)
+    // cur/tgt rosną bez końca w obie strony; pozycję w pętli liczymy modulo okres (wysokość jednej kopii)
+    const st = useRef({ cur: lastOffset, tgt: lastOffset, raf: null, period: 1, vh: 1, tiles: [] })
     const [tip, setTip] = useState(null) // { x, y, name, soon }
-    const [progress, setProgress] = useState(0)
     const [active, setActive] = useState(0)
 
-    const railNames = [...orderedProjects.map((p) => p.heading), ...(logos.length ? ['Logos'] : [])]
-    const logoRail = orderedProjects.length
-    const countRef = useRef(railNames.length)
+    // Przesuwa siatkę i zaznacza na pasku projekt najbliżej środka okna.
+    const paint = () => {
+        const s = st.current
+        const stack = stackRef.current
+        if (!stack) return
+        const y = ((s.cur % s.period) + s.period) % s.period   // pozycja w pętli: 0 … okres
+        const base = y + MAIN * s.period
+        stack.style.transform = `translate3d(0, ${-base}px, 0)`
+        viewportRef.current?.classList.toggle('is-top', s.cur < 2)   // na początku bez zaniku u góry
+        lastOffset = s.cur
 
-    // Ile pól siatki (4 kolumny) zajmują kafle — „Your project?” wypełnia resztę ostatniego rzędu.
-    const CELLS = { big: 4, wide: 2, small: 1 }
-    const used = projects.reduce((sum, p) => sum + (CELLS[p.tile] || 1), 0) + logos.length
-    const ctaSpan = 4 - (used % 4)
-    countRef.current = railNames.length
+        let best = Infinity, bestRail = 0
+        for (const t of s.tiles) {
+            if (t.rail === null) continue
+            const dist = Math.abs(t.top + t.h / 2 - base - s.vh / 2)
+            if (dist < best) { best = dist; bestRail = t.rail }
+        }
+        setActive(bestRail)
+    }
 
-    // Pasek postępu: ile sekcji przewinięto + który projekt jest teraz na wysokości ~środka ekranu.
+    const tick = () => {
+        const s = st.current
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        s.cur += (s.tgt - s.cur) * (reduce ? 1 : EASE)
+        if (Math.abs(s.tgt - s.cur) < 0.3) s.cur = s.tgt
+        // zatrzymane gdzieś w dalszym okrążeniu → to samo miejsce w pierwszym (wizualnie bez zmian)
+        if (s.cur === s.tgt && s.cur >= s.period) s.cur = s.tgt = s.cur % s.period
+        paint()
+        s.raf = s.cur !== s.tgt ? requestAnimationFrame(tick) : null
+    }
+
+    const scrollBy = (d) => {
+        const s = st.current
+        s.tgt = Math.max(0, s.tgt + d)   // w górę nie dalej niż początek siatki
+        setTip(null) // tooltip znika przy przewijaniu, żeby nie wisiał nad innym kaflem
+        if (!s.raf) s.raf = requestAnimationFrame(tick)
+    }
+
+    useImperativeHandle(ref, () => ({
+        scrollBy,
+        atTop: () => st.current.tgt <= 1 && st.current.cur <= 2,
+        pageHeight: () => viewportRef.current?.clientHeight ?? 600,
+    }))
+
+    // Pomiar: okres pętli, wysokość okna i pozycje kafli w stosie (bez transformacji — offsetTop ich nie uwzględnia).
     useEffect(() => {
-        let raf = null
-        const update = () => {
-            raf = null
-            const sec = sectionRef.current
-            if (!sec) return
-            const r = sec.getBoundingClientRect()
-            const vh = window.innerHeight
-            // 0 = sekcja wjeżdża od dołu ekranu (góra na 80% wysokości), 1 = jej dół mija połowę ekranu
-            const p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height + vh * 0.3)))
-            setProgress(Math.round(p * 100))
-            // Kafle mieszczą się na 1–2 ekranach, więc aktywny punkt wynika z postępu, a nie z pozycji kafla.
-            setActive(Math.min(countRef.current - 1, Math.round(p * (countRef.current - 1))))
+        const measure = () => {
+            const s = st.current
+            const vp = viewportRef.current, stack = stackRef.current
+            if (!vp || !stack) return
+            const grids = stack.children
+            s.vh = vp.clientHeight
+            s.period = grids.length > 1 ? grids[1].offsetTop - grids[0].offsetTop : grids[0].offsetHeight
+            s.tiles = Array.from(stack.querySelectorAll('.tile'), (el) => ({
+                el,
+                top: el.offsetTop + el.offsetParent.offsetTop,   // kafel w siatce + siatka w stosie
+                h: el.offsetHeight,
+                rail: el.dataset.rail != null ? Number(el.dataset.rail) : null,
+            }))
+            paint()
         }
-        const onScroll = () => {
-            setTip(null) // tooltip znika przy przewijaniu, żeby nie wisiał nad innym kaflem
-            if (!raf) raf = requestAnimationFrame(update)
-        }
-        update()
-        window.addEventListener('scroll', onScroll, { passive: true })
-        window.addEventListener('resize', onScroll)
+        const ro = new ResizeObserver(measure)
+        ro.observe(viewportRef.current)
+        ro.observe(stackRef.current)
+        measure()
         return () => {
-            window.removeEventListener('scroll', onScroll)
-            window.removeEventListener('resize', onScroll)
-            if (raf) cancelAnimationFrame(raf)
+            ro.disconnect()
+            if (st.current.raf) cancelAnimationFrame(st.current.raf)
+            st.current.raf = null
         }
-    }, [])
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Tab do kafla — przewiń tak, żeby kafel stanął na środku okna.
+    const onFocus = (e) => {
+        const el = e.target.closest('.tile')
+        const t = st.current.tiles.find((x) => x.el === el)
+        if (!t) return
+        const s = st.current
+        const y = ((s.tgt % s.period) + s.period) % s.period
+        scrollBy(t.top + t.h / 2 - (y + MAIN * s.period) - s.vh / 2)
+    }
 
     // Tooltip przy kursorze — jeden handler na całą siatkę.
     const onMove = (e) => {
@@ -117,32 +174,44 @@ export default function ProjectTiles({ projects, logos = [], order = [] }) {
         setTip({ x: e.clientX, y: e.clientY, name: tile.dataset.name, soon: tile.dataset.soon === 'true' })
     }
 
+    const grid = (copy) => (
+        <div key={copy} className="tiles" inert={copy !== MAIN} aria-hidden={copy !== MAIN || undefined}>
+            {items.map((it) => it.isLogo
+                ? <LogoTile key={it.key} logo={it.data} rail={null} />
+                : <ProjectTile key={it.key} project={it.data} rail={orderedProjects.indexOf(it.data)} />
+            )}
+        </div>
+    )
+
     return (
-        <section id="projects" ref={sectionRef} className="projects side-pad">
+        <div className="projects side-pad">
             <div className="projects-layout">
-                <ProgressRail names={railNames} active={active} progress={progress} />
+                <ProgressRail count={orderedProjects.length} active={active}
+                              progress={orderedProjects.length > 1 ? (active / (orderedProjects.length - 1)) * 100 : 0} />
 
                 <div className="projects-main">
                     <header className="projects-head">
                         <h2 className="projects-title h-display">/projects/</h2>
+                        {onUp && <button type="button" className="projects-up mono" onClick={onUp}>↑ intro</button>}
                     </header>
 
-                    <div className="tiles" onMouseMove={onMove} onMouseLeave={() => setTip(null)}>
-                        {items.map((it) => it.isLogo
-                            ? <LogoTile key={it.key} logo={it.data} rail={logoRail} />
-                            : <ProjectTile key={it.key} project={it.data} rail={orderedProjects.indexOf(it.data)} />
-                        )}
-
+                    <div ref={viewportRef} className="tiles-viewport">
+                        <div ref={stackRef} className="tiles-stack"
+                             onMouseMove={onMove} onMouseLeave={() => setTip(null)} onFocus={onFocus}>
+                            {Array.from({ length: COPIES }, (_, i) => grid(i))}
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {tip && (
+            {/* portal: .home-track ma transform, więc position: fixed w środku liczyłby się od niego, a nie od ekranu */}
+            {tip && createPortal(
                 <div className="tile-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
                     <span className="tile-tip-name">{tip.name}</span>
                     <span className="tile-tip-cta h-display">{tip.soon ? 'SOON' : 'SEE MORE →'}</span>
-                </div>
+                </div>,
+                document.body
             )}
-        </section>
+        </div>
     )
 }

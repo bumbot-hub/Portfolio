@@ -1,33 +1,65 @@
 /* =========================================================
    Sekcja projektów na stronie głównej: siatka kafli + tooltip.
+   Sekcja ma wysokość ekranu — w .tiles-viewport przesuwa się siatka
+   powtórzona kilka razy (nieskończona pętla). Pozycję liczy ProjectTiles.jsx.
    Pasek postępu po lewej ma swój plik: ProgressRail.css.
    ========================================================= */
 .projects{
     --paper: #F4F4EF;
     --rail-track: #E6E5DC;
-    padding-top: 96px;
-    padding-bottom: 120px;
+    height: 100%;
+    padding-top: calc(var(--nav-h) + 8px);
     background: #FFFFFF;
     color: var(--ink);
 }
 .projects-layout{
-    max-width: 1280px;
+    height: 100%;
+    max-width: 1040px;                   /* węższa galeria */
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
     gap: 40px;
 }
-.projects-main{ display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.projects-main{ display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; padding-bottom: 16px; }
+
+/* okno, w którym jedzie siatka; u góry i dołu lekki zanik */
+.tiles-viewport{
+    flex: 1; min-height: 0;
+    overflow: clip;                      /* clip, nie hidden — fokus nie może go „przewinąć” */
+    container-type: size;                /* rozmiar kafli liczony od szerokości okna (cqw) */
+    margin: 0 -14px 0 -8px;              /* zapas na przesunięcie + cień kafla na hover */
+    -webkit-mask-image: linear-gradient(transparent, #000 48px, #000 calc(100% - 48px), transparent);
+            mask-image: linear-gradient(transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    touch-action: none;
+}
+.tiles-viewport.is-top{
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+            mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+}
+.tiles-stack{ position: relative; display: flex; flex-direction: column; gap: 10px; will-change: transform; }
+
 .projects-head{ display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.projects-title{ margin: 0; font-size: clamp(40px, 6vw, 80px); line-height: 1; }
+.projects-title{ margin: 0; font-size: clamp(36px, 4.4vw, 60px); line-height: 1; }
+.projects-up{
+    all: unset; cursor: pointer;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.2s, transform 0.2s;
+}
+.projects-up:hover{ color: var(--ink); transform: translateY(-3px); }
+.projects-up:focus-visible{ outline: 3px solid var(--lime); outline-offset: 3px; }
 
 /* ---------- Kafle (lekko Windows Phone) ---------- */
 .tiles{
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 210px;
+    /* wysokość rzędu z szerokości kolumny — kafle zostają prawie kwadratowe */
+    --col: calc((100cqw - 22px - 3 * 10px) / 4);
+    grid-auto-rows: calc(var(--col) * 0.8);
     grid-auto-flow: dense; /* duże kafle nie zostawiają dziur — mniejsze wskakują w wolne pola */
     gap: 10px;
+    position: relative;    /* offsetTop kafli liczony od siatki */
+    padding: 0 14px 0 8px;
 }
 .tile{
     position: relative;
@@ -76,15 +108,16 @@
 }
 .tile:hover .tile-meta{ padding-bottom: 22px; }
 .tile-title{ display: block; white-space: pre-line; font-size: 22px; line-height: 1.05; }
-.tile--big .tile-title{ font-size: clamp(30px, 3.2vw, 44px); }
-.tile--wide .tile-title{ font-size: 28px; }
+.tile-title{ font-size: 18px; }
+.tile--big .tile-title{ font-size: clamp(26px, 2.6vw, 36px); }
+.tile--wide .tile-title{ font-size: 24px; }
 /* tytuł czytelny na wideo */
 .tile:has(.tile-media) .tile-meta{ background: linear-gradient(transparent, rgba(0,0,0,0.55)); color: #FFFFFF; }
 
 /* ---------- Logotypy: kafle 1×1, jak najmniejsze kafle projektów ---------- */
 .tile--logo{ display: flex; align-items: center; justify-content: center; background: var(--paper); }
 .logo-img{ width: 56%; height: 56%; object-fit: contain; display: block; }
-.logo-placeholder{ font-size: 20px; line-height: 1.1; text-align: center; padding: 10px; color: var(--muted); }
+.logo-placeholder{ font-size: 16px; line-height: 1.1; text-align: center; padding: 10px; color: var(--muted); }
 
 /* ---------- Tooltip przy kursorze ---------- */
 .tile-tip{
@@ -105,7 +138,9 @@
 /* ---------- Telefon ---------- */
 @media (max-width: 860px){
     .projects-layout{ grid-template-columns: minmax(0, 1fr); }
-    .tiles{ grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 170px; }
+    .projects-layout{ gap: 0; }
+    .projects-title{ font-size: 36px; }
+    .tiles{ grid-template-columns: repeat(2, minmax(0, 1fr)); --col: calc((100cqw - 22px - 10px) / 2); grid-auto-rows: calc(var(--col) * 0.85); }
 }
 
 @media (prefers-reduced-motion: reduce){

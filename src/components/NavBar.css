@@ -1,51 +1,51 @@
-/* ---------- Fixed bottom nav — isosceles trapezoid, flush flat buttons ---------- */
+/* ---------- Minimalne menu u góry: imię po lewej, napisy po prawej ---------- */
 .nav-bar{
-    position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
+    position: fixed; top: 0; left: 0; right: 0;
     z-index: 999;
-    clip-path: polygon(56px 0, calc(100% - 56px) 0, 100% 100%, 0 100%);
-    display: flex;
-    gap: 0;
-    align-items: stretch;
-    justify-content: center;
-    padding: 0 80px 8px;
-    overflow: hidden;
-    background: var(--green);
-    font-family: 'Space Grotesk', sans-serif;
-}
-.nav-btn{
-    flex-shrink: 0;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 8px;
-    font-size: 17px;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    color: #FFFFFF;
-    background: var(--dark-green);
-    border-left: 2px solid var(--ink);
-    box-shadow: -4px 10px 0 var(--ink);        /* cień pod spodem */
-    transition: background 0.08s, transform 0.12s, box-shadow 0.12s;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    pointer-events: none;            /* pasek nie blokuje kliknięć w tło — tylko same linki */
 }
-.nav-btn:first-child{ border-left: none; }
-.nav-btn--icon{ padding: 0 20px; }
-.nav-icon{ width: 36px; height: 36px; fill: #FFFFFF; }
-.nav-btn:hover{
-    transform: translateY(6px);                /* wjeżdża dokładnie o tyle, ile był cień */
+.nav-bar a{ pointer-events: auto; }
+
+.nav-links{ display: flex; gap: clamp(16px, 3vw, 40px); margin: 0; padding: 0; list-style: none; }
+
+.nav-name, .nav-link{
+    position: relative;
+    isolation: isolate;              /* kreska z z-index:-1 zostaje pod tekstem, ale nad tłem strony */
+    padding: 4px 0;
+}
+/* limonkowa „zakreślaczowa” kreska pod napisem: wjeżdża na hover, zostaje na aktualnej zakładce */
+.nav-name::after, .nav-link::after{
+    content: '';
+    position: absolute; left: -3px; right: -3px; bottom: 3px;
+    height: 0.55em;
+    background: var(--lime);
+    z-index: -1;
+    transform: scaleX(0); transform-origin: right;
+    transition: transform 0.25s cubic-bezier(.7, 0, .2, 1);
+}
+.nav-name:hover::after, .nav-link:hover::after, .nav-link.is-current::after{
+    transform: scaleX(1); transform-origin: left;
 }
 
-/* telefon: nawigacja na całą szerokość, żeby się nie ucinała */
+.nav-bar--solid{
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid rgba(20, 21, 15, 0.12);
+    pointer-events: auto;
+}
+.nav-bar--dark{ color: var(--off-white); }
+.nav-bar--dark .nav-name::after, .nav-bar--dark .nav-link::after{ background: var(--dark-green); }
+
 @media (max-width: 640px){
-    .nav-bar{
-        left: 0; right: 0; transform: none;
-        clip-path: none; padding: 0;
-    }
-    .nav-btn{ flex: 1 1 auto; min-width: 0; padding: 20px 4px; font-size: 13px; box-shadow: none; }
-    .nav-btn--icon{ flex: 0 0 auto; padding: 0 14px; }
-    .nav-icon{ width: 22px; height: 22px; }
-    .nav-btn:hover{ transform: none; }
+    .nav-bar{ font-size: 12px; letter-spacing: 0.02em; }
+    .nav-name{ display: none; }      /* na telefonie zostaje samo menu — imię jest w hero */
+    .nav-bar{ justify-content: center; }
 }
