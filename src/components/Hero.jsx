@@ -4,7 +4,7 @@ import { scramble } from '../lib/scramble.js'
 import './Hero.css'
 
 // Role pokazane jako tagi pod imieniem — dopisz/usuń dowolnie.
-const roles = ['Product Designer', 'UI/UX Designer', 'Art Director']
+const roles = ['Software Dev', 'UI/UX Designer', 'Art Director']
 
 export default function Hero() {
     const titleRef = useRef(null)
@@ -31,7 +31,6 @@ export default function Hero() {
                         </ul>
                         <p className="hero-tagline">UI/UX · brand identity · art direction — Wrocław</p>
                     </div>
-                    <Link to="/#projects" className="hero-cta btn-hard mono">See projects ↓</Link>
                 </div>
             </div>
         </header>

@@ -2,12 +2,22 @@
    Podstrona: Heroes of the Brain 2026 (Hotb26.jsx)
    Klasy z prefiksem hotb- — nie gryzą się z innymi projektami.
    ========================================================= */
-.hotb{ display: flex; flex-direction: column; gap: clamp(72px, 9vw, 128px); }
+.hotb{ --hotb-gap: clamp(72px, 9vw, 128px); display: flex; flex-direction: column; gap: var(--hotb-gap); }
+/* key visual trzyma się hero — mniejszy odstęp niż między sekcjami */
+.hotb-kv{ margin-top: calc(40px - var(--hotb-gap)); }
+
+/* tło grafik (media, pasek, zdjęcia, lightbox) — granat z identyfikacji HOTB zamiast jasnego --card-bg */
+.hotb{ --card-bg: #0A0D20; --hotb-bg-alt: #161B36; }
+.hotb .marquee__item:nth-child(even):has(.marquee__placeholder),
+.hotb .ba__layer--before .ba__ph{ background: var(--hotb-bg-alt); } /* odróżnia sąsiednie placeholdery */
+.hotb .media__placeholder, .hotb .marquee__placeholder,
+.hotb .photo-row__ph, .hotb .ba__ph, .hotb .lightbox__ph{ color: #8A90B0; }
 .hotb p{ margin: 0; }
 
 /* hero */
 .hotb-hero{ display: flex; flex-direction: column; gap: 24px; }
-.hotb-title{ margin: 0; font-size: clamp(20px, 4.4vw, 56px); line-height: 1.25; font-weight: 400; overflow-wrap: anywhere; }
+/* tytuł: Doto (kropkowa matryca) tylko na tej podstronie — węższy niż Press Start 2P, więc większy rozmiar */
+.hotb .hotb-title{ margin: 0; font-family: 'Doto', monospace; font-size: clamp(30px, 6.6vw, 88px); line-height: 1.1; font-weight: 900; overflow-wrap: anywhere; }
 .hotb-lead{ font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6;}
 .hotb-meta{
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -25,11 +35,15 @@
 
 .hotb-body{ display: flex; flex-direction: column; gap: 18px; }
 
+/* galeria (scena): ciaśniej, żeby label + nagłówek + scena zmieściły się razem na ekranie.
+   --stage-reserve = ile wysokości ekranu zostawić scenie na menu i nagłówek (patrz Stage.css) */
+.hotb-section--stage{ gap: 20px; --stage-reserve: calc(var(--nav-h) + 120px); }
+
 .hotb-body p, .hotb-card p, .hotb-log li, .hotb-list li{ font-size: 17px; line-height: 1.7; }
 
 /* challenge cards */
 .hotb-cards{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.hotb-card{ border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.hotb-card{ border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--card-bg); color: var(--off-white); }
 .hotb-card-title{ margin: 0; font-size: 17px; }
 .hotb-key{ color: var(--dark-green); font-weight: 700; }
 .hotb-card .hotb-key{ background: var(--lime); color: var(--ink); padding: 0 6px; border: 1.5px solid var(--ink); }

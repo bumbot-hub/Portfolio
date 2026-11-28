@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import MediaBlock from '../../components/MediaBlock.jsx'
-import Marquee from '../../components/Marquee.jsx'
-import Bento from '../../components/Bento.jsx'
+import Stage from '../../components/Stage.jsx'
+import ExplodedPoster from '../../components/ExplodedPoster.jsx'
 import PhotoRow from '../../components/PhotoRow.jsx'
 import useHotbAnimations from './useHotbAnimations.js'
+import { stage, stageBg } from './hotb26Stage.js'
+import { poster, posterLayers } from './hotb26Layers.js'
 import './hotb26.css'
 
 // Podstrona case study: Heroes of the Brain 2026.
@@ -29,50 +31,7 @@ const visualSystem = [
     //{ src: null, label: 'dithering accents' },
 ]
 
-// „04 Gallery” — bento. image = plik graficzny (względem public/, np. 'images/hotb/rollup.webp'); null = placeholder.
-// compare = suwak porównania edycji 2025 ↔ 2026 zamiast zwykłego zdjęcia (na telefonie: dotknięcie przełącza).
-const gallery = [
-    { id: 'rollup', title: 'Roll-up', text: 'Signed off by every patron, readable from across the hall.', image: null,
-        compare: { before: null, after: "images/hotb/rollup_26.webp", labels: ['2025', '2026'] } },
-    { id: 'social', title: 'Social media', text: 'Templates that let the whole team post fast and on-brand.', image: null },
-    { id: 'badges', title: 'ID badges', text: 'A colour per role, readable from across the room.', image: null,
-        compare: { before: null, after: "images/hotb/ID_26.webp", labels: ['2025', '2026'] } },
-    { id: 'posters', title: 'Posters & covers', text: 'A3 poster, screen version and Facebook covers.', image: null },
-    // naklejki: 4 osobne kafelki (cały rząd na desktopie); fit: 'contain' = cały kształt widoczny, bez przycinania
-    { id: 'sticker1', title: 'Sticker 1/4', text: 'One of four, picked from team proposals and made print-ready.', image: "images/hotb/sticker_1.webp", fit: 'contain' },
-    { id: 'sticker2', title: 'Sticker 2/4', text: 'One of four, picked from team proposals and made print-ready.', image: "images/hotb/sticker_2.webp", fit: 'contain' },
-    { id: 'sticker3', title: 'Sticker 3/4', text: 'One of four, picked from team proposals and made print-ready.', image: "images/hotb/sticker_3.webp", fit: 'contain' },
-    { id: 'sticker4', title: 'Sticker 4/4', text: 'One of four, picked from team proposals and made print-ready.', image: "images/hotb/sticker_4.webp", fit: 'contain' },
-    { id: 'slides', title: 'Presentations', text: 'Opening and closing decks, with podium slides for the winners.', image: null },
-    { id: 'tshirt', title: 'Crew T-shirt', text: 'A team design, vectorised for DTF print on black cotton.', image: null },
-    { id: 'invites', title: 'Invitations', text: 'Folded cards for university authorities.', image: null },
-    { id: 'diplomas', title: 'Diplomas', text: 'Winner diplomas and thank-you certificates in five variants.', image: null },
-]
-
-// Mapa bento: każde słowo = id kafelka z `gallery`, ten sam id w kilku komórkach = większy kafelek.
-// Skróty: 'social*6' = kafelek na 6 kolumn, ' x2' na końcu = wiersz powtórzony 2 razy.
-// Desktop: 12 kolumn (drobna siatka → naklejki 1–3 prawie kwadratowe, 4 szeroki prostokąt).
-// Telefon: 6 kolumn, wiersze o połowie wysokości (zwykły kafelek = x2).
-// Kolejność w `gallery` = numeracja 01–12 i kolejność w powiększeniu — trzymaj ją zgodną z czytaniem układu.
-const galleryLayout = {
-    desktop: [
-        'rollup*3   social*6   badges*3 x2',
-        'rollup*3   posters*6  badges*3',
-        'sticker1*2 sticker2*2 sticker3*2 sticker4*6',
-        'slides*6   tshirt*3   invites*3',
-        'slides*6   tshirt*3   diplomas*3',
-    ],
-    mobile: [
-        'rollup*3   social*3   x4',
-        'badges*3   posters*3  x4',
-        'sticker1*2 sticker2*2 sticker3*2',
-        'sticker4*6 x2',
-        'slides*6   x2',
-        'tshirt*3   invites*3  x2',
-        'tshirt*3   diplomas*3 x2',
-    ],
-}
-
+// „04 Gallery” — scena z mockupami: dane i opis pól w ./hotb26Stage.js
 // „07 On site” — zdjęcia z eventu, na których widać grafiki. Jeden rząd, klik = powiększenie.
 // src względem public/ (np. 'images/hotb/event-rollup.webp'); null = placeholder. Najlepiej 4–6 zdjęć.
 const onSite = [
@@ -100,7 +59,7 @@ export default function Hotb26() {
                 <dl className="hotb-meta mono">
                     <div><dt>role_</dt><dd>Art Director &amp; Design Lead</dd></div>
                     <div><dt>team_</dt><dd>5 designers</dd></div>
-                    <div><dt>timeline_</dt><dd>Mar 2026 – Dec 2026</dd></div>
+                    <div><dt>timeline_</dt><dd>Mar 2026 – Nov 2026</dd></div>
                     <div><dt>tools_</dt><dd>Figma, Affinity</dd></div>
                 </dl>
                 <div className="feat-tags">
@@ -110,7 +69,7 @@ export default function Hotb26() {
                 </div>
             </header>
 
-            <div data-anim="fade">
+            <div className="hotb-kv" data-anim="fade">
                 <MediaBlock size="big" border="center" src={null} label="key visual" />
             </div>
 
@@ -146,7 +105,7 @@ export default function Hotb26() {
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">02 · Challenge</p>
                 <h2 className="hotb-question" data-anim="fade">How do you ship one consistent brand with five designers - on a schedule you don’t control?</h2>
-                <div className="hotb-cards" data-anim="stagger">
+                <div className="hotb-cards" data-anim="cascade">
                     {challenges.map((c) => (
                         <div key={c.key} className="hotb-card">
                             <h3 className="hotb-card-title mono"><span className="hotb-key">{c.key}</span> {c.title}</h3>
@@ -159,35 +118,36 @@ export default function Hotb26() {
             {/* ---------- 03 Visual system ---------- */}
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">03 · Visual system</p>
-                <h2 className="hotb-question" data-anim="fade">What’s left when you strip the brand down to its building blocks?</h2>
+                {/* nagłówek przykleja się razem z plakatem; wstęp widać na starcie, potem się zwija,
+                    żeby plakat był większy (ExplodedPoster: head / intro) */}
+                <ExplodedPoster
+                    poster={poster} layers={posterLayers}
+                    head={<h2 className="hotb-question" data-anim="fade">What’s left when you strip the brand down to its building blocks?</h2>}
+                    intro={
+                        <div className="hotb-body" data-anim="fade">
+                            {/* skrócone: szczegóły o line arcie, limonce, ikonach i JetBrains Mono są teraz
+                                w opisach warstw plakatu (hotb26Layers.js) */}
+                            <p>
+                                The logo, core palette and display fonts stayed. Around them I built a toolkit of new elements,
+                                and every piece the team made was assembled from the same layers. Here’s the A3 poster, taken apart.
+                            </p>
+                        </div>
+                    }
+                />
                 <div className="hotb-body" data-anim="fade">
-                    <p>
-                        The logo, core palette and display fonts stayed. Next to cyan, pink and purple I added lime, a
-                        deliberate break from three neighbouring hues, and paired the existing typefaces with JetBrains
-                        Mono for a terminal feel.
-                    </p>
-                    <p>
-                        From the T-shirt I designed for the 2025 edition, I kept the wireframe line art — objects built
-                        purely from lines. Around it I built a new set of elements in the same spirit: grids, chamfered
-                        frames and GUI lines. With four new categories this year, the icons were designed from scratch
-                        as part of the system. On the crew T-shirt I tried out dithering as a one-off accent, a small
-                        experiment worth developing in future editions.
-                    </p>
                     <p>
                         For print, every colour got its own CMYK version, adjusted for how ink behaves on paper: toning
                         down the intense purple, which CMYK can’t reproduce, and softening the lime so it doesn’t turn flat.
+                        Dithering stayed in the toolkit as an optional texture, and I encouraged the team to explore it in their briefs.
                     </p>
-                </div>
-                <div data-anim="fade">
-                    <Marquee items={visualSystem} duration={67} bleed label="Visual identity elements" />
                 </div>
             </section>
 
             {/* ---------- 04 Gallery ---------- */}
-            <section className="hotb-section">
+            <section className="hotb-section hotb-section--stage">
                 <p className="hotb-kicker mono" data-anim="fade">04 · Gallery</p>
                 <h2 className="hotb-question" data-anim="fade">From file to the real world.</h2>
-                <Bento items={gallery} layout={galleryLayout} data-anim="stagger" />
+                <Stage items={stage} bg={stageBg} data-anim="stage" />
             </section>
 
             {/* ---------- 05 Process ---------- */}

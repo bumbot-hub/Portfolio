@@ -1,0 +1,90 @@
+/* =========================================================
+   ExplodedPoster — plakat rozłożony na warstwy (ExplodedPoster.jsx)
+   Animację sterują zmienne na .xp__stack (ustawia GSAP):
+   --rx / --rz  obrót (stopnie), --s skala, --e rozjazd warstw 0–1.
+   ========================================================= */
+.xp{
+    /* cały blok (nagłówek + plakat + lista) ma wysokość ekranu pod menu */
+    height: calc(100svh - var(--nav-h));
+    box-sizing: border-box;
+    padding-block: 16px 24px;
+    display: flex; flex-direction: column; gap: 20px;
+}
+/* nagłówek (+ zwijany wstęp) nad plakatem */
+.xp__head{ flex: none; display: flex; flex-direction: column; }
+.xp__intro{ padding-top: 16px; overflow: hidden; }      /* padding zamiast gap — zwija się do zera razem z tekstem */
+
+.xp__body{
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+}
+.xp__list{ align-self: center; }
+
+.xp__scene{
+    height: 100%; min-height: 0;
+    container-type: size;                          /* plakat liczy wysokość z miejsca, które zostało */
+    display: flex; align-items: center; justify-content: center;
+    perspective: 2400px; perspective-origin: 50% 30%;
+}
+.xp__stack{
+    --rx: 0; --rz: 0; --s: 1; --e: 0;
+    --h: min(calc(100cqh - 16px), 760px);          /* wysokość plakatu = wolne miejsce pod nagłówkiem */
+    --gap: calc(var(--h) * 0.09);                  /* odstęp między warstwami po rozjechaniu */
+    position: relative;
+    height: var(--h);
+    aspect-ratio: var(--ratio);
+    transform-style: preserve-3d;
+    /* przy rozjeździe całość schodzi trochę w dół, żeby górne warstwy nie uciekały z ekranu */
+    transform:
+        translateY(calc(var(--e) * var(--gap) * (var(--n) - 1) * 0.35))
+        rotateX(calc(var(--rx) * 1deg))
+        rotateZ(calc(var(--rz) * 1deg))
+        scale(var(--s));
+}
+
+.xp__layer{
+    position: absolute; inset: 0;
+    transform: translateZ(calc(var(--e) * var(--i) * var(--gap)));
+}
+.xp__layer img{ display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.xp__layer--base{ box-shadow: 0 30px 70px rgba(10, 13, 32, 0.35); }
+
+/* placeholder warstwy: przezroczysta ramka z nazwą — widać przez nią warstwy niżej */
+.xp__ph{
+    display: flex; align-items: flex-start; justify-content: flex-start;
+    width: 100%; height: 100%; box-sizing: border-box; padding: 12px;
+    background: rgba(10, 13, 32, 0.28);
+    border: 1.5px dashed rgba(138, 144, 176, 0.8);
+    color: #B8BEDA; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: border-color 0.3s, color 0.3s;
+}
+.xp__layer--base .xp__ph{ background: #0A0D20; }
+.xp__layer.is-active .xp__ph{ border-style: solid; border-color: var(--lime); color: var(--lime); }
+
+/* ---------- lista warstw ---------- */
+.xp__list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.xp__item{
+    display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 10px; align-items: start;
+    opacity: 0.4;
+    transition: opacity 0.3s, transform 0.3s;
+}
+.xp__item.is-active{ opacity: 1; transform: translateX(6px); }
+.xp__num{ justify-self: start; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--dark-green); border: 1.5px solid transparent; }
+.xp__item.is-active .xp__num{ background: var(--lime); color: var(--ink); border-color: var(--ink); }
+.xp__title{ display: block; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.xp__note{ display: block; margin-top: 2px; font-size: 15px; line-height: 1.55; }
+
+/* ---------- bez przyklejania (telefon, reduced motion): od razu widok rozłożony ---------- */
+.xp--static{ --sh: min(60svh, 560px); height: auto; padding-block: 0; }
+.xp--static .xp__scene{ height: calc(var(--sh) * 1.2); container-type: normal; }
+.xp--static .xp__stack{ --h: var(--sh); --rx: 56; --rz: -38; --s: 0.74; --e: 1; }
+.xp--static .xp__flat{ display: none; }
+.xp--static .xp__item{ opacity: 1; }
+
+@media (max-width: 860px){
+    .xp{ --sh: min(68vw, 440px); }
+    .xp__body{ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+}

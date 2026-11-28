@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "preview": "vite preview",
-    "build:gh": "vite build --base=/Portfolio/ && node scripts/spa-fallback.js",
+    "build:gh": "vite build --base=/Portfolio/ && vite build --ssr src/entry-server.jsx --outDir dist-ssr --base=/Portfolio/ && node scripts/prerender.js",
     "deploy:gh": "npm run build:gh && gh-pages -d dist"
   },
   "devDependencies": {

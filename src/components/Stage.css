@@ -1,0 +1,208 @@
+/* =========================================================
+   Stage — scena z mockupami nośników (Stage.jsx)
+   Pozycje obiektów przychodzą z danych jako zmienne:
+   --ix / --iy / --iw (% sceny), --iz (warstwa), --depth (0–1), --rot (stopnie).
+   ========================================================= */
+.stage{
+    --stage-bg: #0A0D20;
+    --stage-ph: #8A90B0;
+    --g: clamp(16px, 2.5vw, 40px);                 /* margines od krawędzi okna */
+    /* prawie cała szerokość okna, ale nie wyżej niż ekran minus --stage-reserve
+       (menu + to, co ma się zmieścić nad sceną; ustawia rodzic, domyślnie samo menu) */
+    --stage-w: min(calc(100vw - 2 * var(--g)), calc((100svh - var(--stage-reserve, calc(var(--nav-h) + 48px))) * 16 / 9));
+    --mx: 0; --my: 0;                              /* pozycja myszy -1…1 (paralaksa), ustawia Stage.jsx */
+    position: relative;
+    width: var(--stage-w);
+    margin-left: calc(50% - var(--stage-w) / 2);
+    aspect-ratio: 16 / 9;
+    background-color: var(--stage-bg);
+    background-image: radial-gradient(ellipse 65% 70% at 50% -12%, rgba(150, 160, 255, 0.22), rgba(150, 160, 255, 0.06) 45%, transparent 72%);
+    background-size: cover; background-position: center;
+    overflow: clip;                                /* cienie mockupów nie wychodzą poza scenę */
+}
+
+.stage__item{
+    position: absolute;
+    left: calc(var(--ix) * 1%);
+    top: calc(var(--iy) * 1%);
+    width: calc(var(--iw) * 1%);
+    z-index: var(--iz);
+}
+.stage__item.is-open{ visibility: hidden; }     /* obiekt „poleciał” do powiększenia */
+
+/* paralaksa: bliższe warstwy ruszają się bardziej; obrót z danych */
+.stage__layer{
+    transform:
+        translate3d(calc(var(--mx) * var(--depth) * -6px), calc(var(--my) * var(--depth) * -6px), 0)
+        rotate(calc(var(--rot) * 1deg));
+    transition: transform 0.5s cubic-bezier(.2, .7, .2, 1);
+}
+
+.stage__btn{
+    all: unset; display: block; width: 100%; cursor: pointer;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4));
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+.stage__btn:hover{ transform: translateY(-6px); filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.5)); }
+.stage__btn:focus-visible{ outline: 3px solid var(--lime); outline-offset: 4px; }
+.stage__vis{ display: block; }
+
+/* ---------- wygląd obiektu (scena, powiększenie, karta) ---------- */
+.stage-vis{ display: block; position: relative; width: 100%; aspect-ratio: var(--ratio); }
+.stage-img{ display: block; width: 100%; height: 100%; object-fit: contain; }
+.stage-ph{
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%; box-sizing: border-box; padding: 6px;
+    background: #0A0D20; color: #8A90B0;
+    border: 1.5px dashed rgba(138, 144, 176, 0.55);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center;
+}
+
+/* ekran laptopa */
+/* ekran pod obrazkiem laptopa (obrazek ma wycięty ekran), obrazek na wierzchu */
+.stage-vis--laptop .stage-img{ position: relative; z-index: 1; }
+.stage-screen{ position: absolute; z-index: 0; overflow: hidden; background: #000; }
+.stage-screen video, .stage-screen img{ display: block; width: 100%; height: 100%; object-fit: cover; animation: stage-fade 0.35s ease-out; }
+@keyframes stage-stripes{ to{ background-position: 56px 0; } }
+.stage-screen-ph{
+    display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+    background-color: #161B36;
+    background-image: repeating-linear-gradient(135deg, rgba(212, 255, 61, 0.08) 0 14px, transparent 14px 28px);
+    animation: stage-stripes 1.4s linear infinite, stage-fade 0.35s ease-out;
+    color: var(--lime); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.stage-screen-ph span{ padding: 3px 8px; background: rgba(10, 13, 32, 0.8); }
+@keyframes stage-fade{ from{ opacity: 0; } }
+
+/* karta obracana (flip) */
+.stage-flip{ perspective: 1400px; }
+.stage-flip__inner{
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--ry));
+    transition: transform 0.7s cubic-bezier(.3, .7, .2, 1);
+}
+.is-dragging .stage-flip__inner{ transition: none; }
+.stage-face{ position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.stage-face--back{ transform: rotateY(180deg); }
+
+/* ---------- tooltip (jak na stronie głównej) ---------- */
+.stage-tip{
+    position: fixed; left: 0; top: 0; z-index: 1000;
+    pointer-events: none;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 14px;
+    background: var(--lime); color: var(--ink);
+    border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+    opacity: 0; transition: opacity 0.15s;
+}
+.stage-tip.is-visible{ opacity: 1; }
+.stage-tip__name{ font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dark-green); }
+.stage-tip__cta{ font-size: 20px; line-height: 1; }
+@media (hover: none){ .stage-tip{ display: none; } }
+
+/* ---------- powiększenie (dialog) ---------- */
+.stage-dialog{
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: none; overflow: hidden;
+    background: transparent; color: var(--off-white);
+}
+.stage-dialog::backdrop{
+    background: rgba(10, 13, 32, 0.78);        /* scena przygasa do ok. 25% */
+    animation: stage-fade 0.35s ease-out;
+    transition: opacity 0.45s ease;
+}
+.stage-dialog.is-closing::backdrop{ opacity: 0; }
+
+.stage-open{
+    height: 100%; box-sizing: border-box;
+    padding: clamp(24px, 4vw, 64px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: clamp(24px, 4vw, 56px); align-items: center;
+}
+.stage-open__media{ height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.stage-open__obj{ width: min(100%, calc(72dvh * var(--ratio))); }
+.stage-open__obj.is-flip{ cursor: grab; touch-action: pan-y; user-select: none; }
+.stage-open__obj.is-flip.is-dragging{ cursor: grabbing; }
+
+.stage-panel{
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 24px;
+    background: var(--off-white); color: var(--ink);
+    border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--lime);
+}
+.stage-panel p{ margin: 0; }
+.stage-panel__num{ font-size: 12px; font-weight: 700; color: var(--dark-green); }
+.stage-panel__title{ margin: 0; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.05; }
+.stage-panel__caption{ font-size: 16px; line-height: 1.6; }
+.stage-panel__credit{ font-size: 12px; color: var(--muted); }
+
+.stage-close{
+    position: fixed; top: 8px; right: 12px;
+    border: none; background: none; cursor: pointer; padding: 12px;
+    color: var(--lime); font-size: clamp(28px, 3.5vw, 44px); font-weight: 700; line-height: 1;
+    transition: transform 0.12s;
+}
+.stage-close:hover{ transform: rotate(90deg); }
+
+/* ---------- przyciski i zakładki ---------- */
+.stage-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stage-btn{
+    all: unset; cursor: pointer; box-sizing: border-box;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--lime); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+.stage-btn:hover{ transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.stage-btn:active{ transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.stage-btn:focus-visible, .stage-tab:focus-visible{ outline: 3px solid var(--lime); outline-offset: 3px; }
+.stage-btn--file{ align-self: flex-start; background: var(--ink); color: var(--lime); }
+
+.stage-tabs{ display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-tab{
+    all: unset; cursor: pointer;
+    padding: 5px 10px; font-size: 12px; font-weight: 700;
+    border: 2px solid var(--ink); color: var(--ink); background: transparent;
+    transition: background 0.15s, color 0.15s;
+}
+.stage-tab[aria-selected="true"]{ background: var(--ink); color: var(--lime); }
+.stage-tab--icon{ min-width: 1.4em; text-align: center; }
+
+/* ---------- telefon: karuzela ---------- */
+.stage-m{
+    width: 100vw; margin-left: calc(50% - 50vw);      /* karty dojeżdżają do krawędzi ekranu */
+    display: flex; flex-direction: column; gap: 14px;
+}
+.stage-m__track{
+    display: flex; gap: 14px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 4px 7.5vw 10px; scroll-padding-inline: 7.5vw;
+    scrollbar-width: none;
+}
+.stage-m__track::-webkit-scrollbar{ display: none; }
+.stage-m__card{
+    flex: 0 0 85vw; scroll-snap-align: center;
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.stage-m__media{
+    all: unset; cursor: pointer; box-sizing: border-box;
+    aspect-ratio: 4 / 3; padding: 18px;
+    display: flex; align-items: center; justify-content: center;
+    container-type: size;
+    background-color: #0A0D20;
+    background-image: radial-gradient(ellipse 80% 70% at 50% -15%, rgba(150, 160, 255, 0.22), transparent 70%);
+    border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+}
+.stage-m__media:focus-visible{ outline: 3px solid var(--lime); outline-offset: 3px; }
+/* obiekt mieści się w kafelku w obu wymiarach, w swoich proporcjach */
+.stage-m__media .stage-vis{ width: min(100cqw, calc(100cqh * var(--ratio))); }
+.stage-m__title{ margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+.stage-m__caption{ margin: 0; font-size: 15px; line-height: 1.55; }
+.stage-m__count{ margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--dark-green); }
+
+@media (prefers-reduced-motion: reduce){
+    .stage__layer, .stage__btn, .stage-flip__inner{ transition: none; }
+    .stage-screen-ph{ animation: none; }
+    .stage-dialog::backdrop{ animation: none; transition: none; }
+}

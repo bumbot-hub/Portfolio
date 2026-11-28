@@ -9,7 +9,7 @@ export default function Contact() {
                 <h1 className="contact-title h-display">Let's work together</h1>
                 <p className="contact-text">Open to internships, freelance and collaborations.</p>
                 <div className="contact-ctas">
-                    {LINKS.email && <a href={`mailto:${LINKS.email}`} className="btn-hard-light">{LINKS.email}</a>}
+                    {LINKS.email && <a href={`mailto:${LINKS.email}`} className="btn-hard-light">E-mail</a>}
                     <a href={LINKS.linkedin} className="btn-hard-light" target="_blank" rel="noreferrer">LinkedIn</a>
                     <a href={LINKS.github} className="btn-hard-light" target="_blank" rel="noreferrer">GitHub</a>
                     <a href={LINKS.cv} className="btn-hard-light" target="_blank" rel="noreferrer">CV</a>

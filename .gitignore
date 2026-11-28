@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Źródłowe pliki graficzne (duże PNG, mockupy przed konwersją) — nie idą na serwer ani do repo
+source/

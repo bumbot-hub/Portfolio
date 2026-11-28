@@ -36,7 +36,7 @@ export const projects = [
         tileTitle: 'Better\nMeow',
         description: 'Concept branding and an online clothing shop, built from a practice brief.',
         tags: ['BRAND IDENTITY', 'E-COMMERCE'],
-        tile: 'small',
+        tile: 'wide',
         tone: 'green',
         media: null,
         image: null,
@@ -66,33 +66,27 @@ export const projects = [
     },
 ]
 
-// Logotypy — małe kafle, po 4 w jednym polu siatki.
-// image: ścieżka względem public/ (np. 'images/logos/neuron-ide.webp'); null = nazwa jako placeholder.
-// slug: gdy podstrona logo będzie gotowa, kafel zrobi się linkiem do /logos/<slug>. Na razie page: false.
+// Logotypy — wszystkie razem w jednym podłużnym kaflu „Logofolio” (2×1, jeden rząd).
+// image: ścieżka względem public/ (np. 'images/logos/neuron-ide.webp'); null = logo nie pokazuje się na kaflu.
+// page: true = logo w kaflu staje się linkiem do /logos/<slug> (gdy podstrona będzie gotowa).
 export const logofolio = [
     { slug: 'neuron-ide', name: 'Neuron IDE', image: 'images/logos/neuron-ide.webp', page: false },
     { slug: 'logo-2', name: '[LOGO 2]', image: null, page: false },
-    { slug: 'logo-3', name: '[LOGO 3]', image: 'images/logos/neurohorror.webp', page: false },
-    { slug: 'logo-4', name: '[LOGO 4]', image: 'images/logos/neuroscholar.webp', page: false },
+    { slug: 'neurohororr', name: '[LOGO 3]', image: 'images/logos/neurohorror.webp', page: false },
+    { slug: 'neuroscholar', name: '[LOGO 4]', image: 'images/logos/neuroscholar.webp', page: false },
     { slug: 'logo-5', name: '[LOGO 5]', image: null, page: false },
     { slug: 'logo-6', name: '[LOGO 6]', image: null, page: false },
     { slug: 'logo-7', name: '[LOGO 7]', image: null, page: false },
     { slug: 'logo-8', name: '[LOGO 8]', image: null, page: false },
 ]
 
-// Kolejność kafli na stronie głównej (siatka 4 kolumny, luki wypełniają się same).
-// 'slug' = projekt, 'logo:slug' = logotyp. Czego tu nie ma, trafia na koniec.
-// Aktualny układ:
-//   HOTB HOTB  logo  logo
-//   HOTB HOTB  BMeow logo
-//   Noct logo  NIDE  NIDE
-//   logo logo  NIDE  NIDE
-//   NRan NRan  logo  logo
-//   [ Your project? — cały rząd ]
+// Kolejność kafli na stronie głównej. Galeria ma 2 rzędy i rośnie w prawo
+// (kolumna po kolumnie, luki wypełniają się same; na telefonie 4 rzędy).
+// 'slug' = projekt, 'logofolio' = kafel z logotypami. Czego tu nie ma, trafia na koniec.
+// Aktualny układ (desktop):
+//   HOTB HOTB  BMeow  NIDE NIDE  LOGO LOGO
+//   HOTB HOTB  Noct   NIDE NIDE  NRan NRan
 export const homeGrid = [
-    'hotb-26', 'logo:neuron-ide', 'logo:logo-2',
-    'better-meow', 'logo:logo-3',
-    'nocturne', 'logo:logo-4', 'neuron-ide',
-    'logo:logo-5', 'logo:logo-6',
-    'neuro-randki', 'logo:logo-7', 'logo:logo-8',
+    'hotb-26', 'better-meow', 'neuron-ide',
+    'logofolio', 'neuro-randki', 'nocturne'
 ]

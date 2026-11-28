@@ -41,14 +41,14 @@ html.is-fullpage, html.is-fullpage body{
 /* ---------- Projekty: wjeżdżają od dołu ---------- */
 .home-section--projects .projects-head,
 .home-section--projects .tiles-viewport,
-.home-section--projects .rail{
+.home-section--projects .projects-progress{
     transition: transform 1s var(--ease-section), opacity 0.8s ease;
 }
 .home-section--projects:not(.is-active) .projects-head{ transform: translateY(15vh); opacity: 0; }
 .home-section--projects:not(.is-active) .tiles-viewport{ transform: translateY(30vh); opacity: 0; }
-.home-section--projects:not(.is-active) .rail{ opacity: 0; }
+.home-section--projects:not(.is-active) .projects-progress{ opacity: 0; }
 .home-section--projects.is-active .tiles-viewport{ transition-delay: 0.08s; }
-.home-section--projects.is-active .rail{ transition-delay: 0.3s; }
+.home-section--projects.is-active .projects-progress{ transition-delay: 0.3s; }
 
 /* ---------- Podpowiedź „scroll ↓” na dole hero ---------- */
 @keyframes home-hint-bob{ 50%{ transform: translate(-50%, 6px); } }

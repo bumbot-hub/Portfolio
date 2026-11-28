@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useMediaQuery from '../lib/useMediaQuery.js'
 import './BeforeAfter.css'
 
 // Porównanie dwóch wersji (np. edycja 2025 vs 2026).
@@ -7,24 +8,12 @@ import './BeforeAfter.css'
 // before/after: ścieżki względem public/; null = placeholder. labels: podpisy obu wersji.
 const TAP_QUERY = '(max-width: 860px), (pointer: coarse)'
 
-function useMatch(query) {
-    const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
-    useEffect(() => {
-        const mq = window.matchMedia(query)
-        const on = () => setMatch(mq.matches)
-        on()
-        mq.addEventListener('change', on)
-        return () => mq.removeEventListener('change', on)
-    }, [query])
-    return match
-}
-
 const clamp = (v) => Math.min(100, Math.max(0, v))
 
 export default function BeforeAfter({ before, after, labels = ['2025', '2026'], alt = '' }) {
     const ref = useRef(null)
     const dragging = useRef(false)
-    const tap = useMatch(TAP_QUERY)
+    const tap = useMediaQuery(TAP_QUERY)
     // pos = ile % szerokości (od lewej) zajmuje wersja „before”
     const [pos, setPos] = useState(tap ? 100 : 50)
     useEffect(() => { setPos(tap ? 100 : 50) }, [tap])

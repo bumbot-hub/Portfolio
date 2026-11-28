@@ -6,8 +6,8 @@ import { projects, logofolio, homeGrid } from '../data/projects.js'
 import './Home.css'
 
 // Strona główna = dwie sekcje na cały ekran (hero, projekty). Dokument się nie przewija:
-// kółko / dotyk / klawisze przełączają sekcję, a w sekcji projektów przesuwają siatkę kafli (w dół w pętli bez końca).
-// Powrót do hero: kolejny ruch w górę, gdy siatka stoi na początku, „↑ intro”, „Kamil Kula” w menu albo klawisz Home.
+// kółko / dotyk / klawisze przełączają sekcję, a w sekcji projektów przesuwają galerię kafli w poziomie.
+// Powrót do hero: kolejny ruch wstecz (w górę / w lewo), gdy galeria stoi na początku, „↑ intro”, „Kamil Kula” w menu albo klawisz Home.
 
 const SECTION_MS = 1000   // czas przejścia hero ↔ projekty (zgodny z Home.css)
 const GESTURE_GAP = 180   // ms ciszy kółka = koniec gestu (trackpad wysyła „bezwładność” jeszcze długo)
@@ -16,20 +16,20 @@ const LINE = 80           // krok strzałek ↑/↓ w px
 export default function Home() {
     const { hash, key } = useLocation()
     const navigate = useNavigate()
-    const [section, setSection] = useState(hash === '#projects' ? 1 : 0)
+    // Start zawsze od hero (tak wygląda prerenderowany HTML), a wejście prosto na #projects
+    // przełącza sekcję w useLayoutEffect niżej — przed pierwszym odmalowaniem, bez animacji.
+    const [section, setSection] = useState(0)
     const [ready, setReady] = useState(false) // pierwsza klatka bez animacji (np. wejście prosto na #projects)
+    const hashSynced = useRef(false)
     const sectionRef = useRef(section)
     const lockUntil = useRef(0)
     const tiles = useRef(null)
     sectionRef.current = section
 
-    // Menu / „See projects” / „<” z podstrony ustawiają sekcję przez hash…
-    useEffect(() => {
-        setSection(hash === '#projects' ? 1 : 0)
-    }, [hash, key])
-
     // …i odwrotnie: aktualna sekcja trafia do adresu (menu podświetla „Projects”, „wstecz” wraca do kafli).
     useEffect(() => {
+        // pierwsze uruchomienie pomijamy: sekcja z adresu jest dopiero ustawiana w useLayoutEffect
+        if (!hashSynced.current) { hashSynced.current = true; return }
         const want = section === 1 ? '#projects' : ''
         if (hash !== want) navigate({ hash: want }, { replace: true })
     }, [section]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -38,6 +38,7 @@ export default function Home() {
     useLayoutEffect(() => {
         document.documentElement.classList.add('is-fullpage')
         window.scrollTo(0, 0)
+        if (hash === '#projects') setSection(1)
         const id = requestAnimationFrame(() => setReady(true))
         return () => {
             document.documentElement.classList.remove('is-fullpage')
@@ -60,15 +61,17 @@ export default function Home() {
         // Jeden gest = co najwyżej jedna zmiana sekcji (trackpad nie przeskakuje od razu do przewijania kafli).
         // Powrót do hero tylko gestem w górę, który ZACZĄŁ się, gdy siatka już stała na początku —
         // samo dojechanie do początku nie wyrzuca od razu z sekcji.
-        let acc = 0, lastT = 0, consumed = false, startedAtTop = false
+        let acc = 0, lastT = 0, consumed = false, startedAtStart = false
         const onWheel = (e) => {
             if (e.ctrlKey) return                    // zoom przeglądarki
             e.preventDefault()
             const now = performance.now()
-            const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
+            // pion i poziom (trackpad) robią to samo: dalej = w dół / w prawo
+            const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+            const dy = raw * (e.deltaMode === 1 ? 16 : 1)
             if (now - lastT > GESTURE_GAP) {
                 consumed = false; acc = 0
-                startedAtTop = tiles.current?.atTop() ?? true
+                startedAtStart = tiles.current?.atStart() ?? true
             }
             lastT = now
             if (consumed || locked()) return
@@ -76,7 +79,7 @@ export default function Home() {
             if (sectionRef.current === 0) {
                 acc += dy
                 if (acc > 30 && switchTo(1)) consumed = true
-            } else if (startedAtTop && dy < 0) {
+            } else if (startedAtStart && dy < 0) {
                 acc += dy
                 if (acc < -30 && switchTo(0)) consumed = true
             } else {
@@ -84,27 +87,36 @@ export default function Home() {
             }
         }
 
-        // ---- dotyk: siatka jedzie za palcem, po puszczeniu leci jeszcze chwilę ----
-        let touch = null   // { y, lastY, lastT, v, atTop }
+        // ---- dotyk: ruch w poziomie przesuwa galerię za palcem (po puszczeniu leci jeszcze chwilę),
+        //      ruch w pionie zmienia sekcję. Oś wybieramy na początku gestu.
+        let touch = null   // { x, y, lastX, lastY, lastT, v, axis, atStart }
         const onTouchStart = (e) => {
-            const y = e.touches[0].clientY
-            touch = { y, lastY: y, lastT: performance.now(), v: 0, atTop: tiles.current?.atTop() ?? true }
+            const { clientX: x, clientY: y } = e.touches[0]
+            touch = { x, y, lastX: x, lastY: y, lastT: performance.now(), v: 0, axis: null, atStart: tiles.current?.atStart() ?? true }
         }
         const onTouchMove = (e) => {
             if (!touch) return
             e.preventDefault()                       // bez pull-to-refresh i przewijania dokumentu
-            const y = e.touches[0].clientY, now = performance.now()
-            const d = touch.lastY - y
-            touch.v = d / Math.max(1, now - touch.lastT)
-            touch.lastY = y; touch.lastT = now
-            if (sectionRef.current === 1 && !locked()) tiles.current?.scrollBy(d)
+            const { clientX: x, clientY: y } = e.touches[0], now = performance.now()
+            if (!touch.axis && Math.hypot(x - touch.x, y - touch.y) > 8) {
+                touch.axis = Math.abs(x - touch.x) > Math.abs(y - touch.y) ? 'x' : 'y'
+            }
+            if (touch.axis === 'x') {
+                const d = touch.lastX - x
+                touch.v = d / Math.max(1, now - touch.lastT)
+                if (sectionRef.current === 1 && !locked()) tiles.current?.scrollBy(d)
+            }
+            touch.lastX = x; touch.lastY = y; touch.lastT = now
         }
         const onTouchEnd = () => {
             if (!touch) return
             const dy = touch.y - touch.lastY       // > 0 = palec w górę
-            if (sectionRef.current === 0) { if (dy > 40) switchTo(1) }
-            else if (touch.atTop && dy < -40) switchTo(0)  // przeciągnięcie w dół na samym początku siatki
-            else tiles.current?.scrollBy(touch.v * 220)   // bezwładność
+            if (touch.axis === 'y') {
+                if (sectionRef.current === 0) { if (dy > 40) switchTo(1) }
+                else if (dy < -40) switchTo(0)     // przeciągnięcie w dół = powrót do hero
+            } else if (touch.axis === 'x' && sectionRef.current === 1) {
+                tiles.current?.scrollBy(touch.v * 220)   // bezwładność
+            }
             touch = null
         }
 
@@ -112,13 +124,16 @@ export default function Home() {
         const onKey = (e) => {
             if (e.altKey || e.ctrlKey || e.metaKey) return
             if (e.target.closest?.('input, textarea, select, [contenteditable]')) return
-            const page = (tiles.current?.pageHeight() ?? 600) * 0.8
-            const map = { ArrowDown: LINE, ArrowUp: -LINE, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page }
+            const page = (tiles.current?.pageSize() ?? 600) * 0.8
+            const map = {
+                ArrowDown: LINE, ArrowRight: LINE, ArrowUp: -LINE, ArrowLeft: -LINE,
+                PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page,
+            }
             if (e.key in map) {
                 e.preventDefault()
                 const d = map[e.key]
                 if (sectionRef.current === 0) { if (d > 0) switchTo(1) }
-                else if (d < 0 && tiles.current?.atTop()) switchTo(0)
+                else if (d < 0 && tiles.current?.atStart()) switchTo(0)
                 else tiles.current?.scrollBy(d)
             } else if (e.key === 'Home') {
                 e.preventDefault(); switchTo(0)
