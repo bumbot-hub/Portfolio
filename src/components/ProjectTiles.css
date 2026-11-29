@@ -12,9 +12,13 @@
     color: var(--ink);
 }
 .projects-main{
+    /* ta sama szerokość co scena w HotB26 (Stage.css: --stage-w przy --stage-reserve z .hotb-section--stage);
+       wychodzi poza .side-pad, wyśrodkowana jak scena */
+    --g: clamp(16px, 2.5vw, 40px);
+    --projects-w: min(calc(100vw - 2 * var(--g)), calc((100svh - var(--nav-h) - 120px) * 16 / 9));
     height: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
+    width: var(--projects-w);
+    margin-left: calc(50% - var(--projects-w) / 2);
     display: flex; flex-direction: column; gap: 16px;
     min-width: 0; min-height: 0;
     padding-bottom: 28px;

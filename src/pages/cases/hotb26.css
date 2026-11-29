@@ -2,9 +2,9 @@
    Podstrona: Heroes of the Brain 2026 (Hotb26.jsx)
    Klasy z prefiksem hotb- — nie gryzą się z innymi projektami.
    ========================================================= */
-.hotb{ --hotb-gap: clamp(72px, 9vw, 128px); display: flex; flex-direction: column; gap: var(--hotb-gap); }
+.hotb{ --hotb-gap: clamp(48px, 5.5vw, 80px); display: flex; flex-direction: column; gap: var(--hotb-gap); }
 /* key visual trzyma się hero — mniejszy odstęp niż między sekcjami */
-.hotb-kv{ margin-top: calc(40px - var(--hotb-gap)); }
+.hotb-kv{ margin-top: calc(28px - var(--hotb-gap)); }
 
 /* tło grafik (media, pasek, zdjęcia, lightbox) — granat z identyfikacji HOTB zamiast jasnego --card-bg */
 .hotb{ --card-bg: #0A0D20; --hotb-bg-alt: #161B36; }
@@ -15,7 +15,7 @@
 .hotb p{ margin: 0; }
 
 /* hero */
-.hotb-hero{ display: flex; flex-direction: column; gap: 24px; }
+.hotb-hero{ display: flex; flex-direction: column; gap: 20px; }
 /* tytuł: Doto (kropkowa matryca) tylko na tej podstronie — węższy niż Press Start 2P, więc większy rozmiar */
 .hotb .hotb-title{ margin: 0; font-family: 'Doto', monospace; font-size: clamp(30px, 6.6vw, 88px); line-height: 1.1; font-weight: 900; overflow-wrap: anywhere; }
 .hotb-lead{ font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6;}
@@ -29,11 +29,14 @@
 .hotb-meta dd{ margin: 0; font-size: 15px; font-weight: 700; }
 
 /* section head */
-.hotb-section{ display: flex; flex-direction: column; gap: 32px; }
-.hotb .hotb-kicker{ margin-bottom: -18px; color: var(--darker-green); font-size: 15px; font-weight: 700; -webkit-text-stroke: 0.4px currentColor; text-transform: uppercase; letter-spacing: 0.06em;}
+.hotb-section{ display: flex; flex-direction: column; gap: 24px; }
+.hotb .hotb-kicker{ margin-bottom: -12px; color: var(--darker-green); font-size: 15px; font-weight: 700; -webkit-text-stroke: 0.4px currentColor; text-transform: uppercase; letter-spacing: 0.06em;}
+/* plakat (ExplodedPoster) ma własny padding-top 16px (oddech pod menu, gdy jest przyklejony) —
+   kompensujemy go, żeby nagłówek stał tak samo blisko etykiety jak w innych sekcjach */
+.hotb .hotb-kicker + .xp--pin{ margin-top: -16px; }
 .hotb-question{ margin: 0; font-size: clamp(22px, 2.8vw, 36px); line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; }
 
-.hotb-body{ display: flex; flex-direction: column; gap: 18px; }
+.hotb-body{ display: flex; flex-direction: column; gap: 14px; }
 
 /* galeria (scena): ciaśniej, żeby label + nagłówek + scena zmieściły się razem na ekranie.
    --stage-reserve = ile wysokości ekranu zostawić scenie na menu i nagłówek (patrz Stage.css) */

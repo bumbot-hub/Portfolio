@@ -57,7 +57,7 @@ export default function Hotb26() {
                     ID badges, roll-up and presentations.
                 </p>
                 <dl className="hotb-meta mono">
-                    <div><dt>role_</dt><dd>Art Director &amp; Design Lead</dd></div>
+                    <div><dt>role_</dt><dd>Art Direction · Identity</dd></div>
                     <div><dt>team_</dt><dd>5 designers</dd></div>
                     <div><dt>timeline_</dt><dd>Mar 2026 – Nov 2026</dd></div>
                     <div><dt>tools_</dt><dd>Figma, Affinity</dd></div>
@@ -70,7 +70,7 @@ export default function Hotb26() {
             </header>
 
             <div className="hotb-kv" data-anim="fade">
-                <MediaBlock size="big" border="center" src={null} label="key visual" />
+                <MediaBlock size="wide" border="center" src={null} label="key visual" />
             </div>
 
             {/* ---------- 01 Context ---------- */}
@@ -183,7 +183,7 @@ export default function Hotb26() {
 
             {/* ---------- 08 Next time ---------- */}
             <section className="hotb-section">
-                <p className="hotb-kicker mono" data-anim="fade">08 · Next time</p>
+                <p className="hotb-kicker mono" data-anim="fade">08 · What I'd improve</p>
                 <ul className="hotb-list" data-anim="stagger">
                     <li><span className="hotb-box mono">[ ]</span><span>Write the team rules down early: one shared Figma file, file naming, and where tasks live.</span></li>
                     <li><span className="hotb-box mono">[ ]</span><span>Plan every graphic up front: a full list of what needs to be made, reviewed by the other coordinators, so the scope is clear from day one.</span></li>

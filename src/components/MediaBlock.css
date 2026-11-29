@@ -24,6 +24,7 @@
 /* --- rozmiary --- */
 .media--big{ aspect-ratio: 16/10; }
 .media--small{ aspect-ratio: 4/3; }
+.media--wide{ aspect-ratio: 21/9; }
 
 /* --- kierunek obramowania/cienia --- */
 .media--border-left{ --sx: -1; }

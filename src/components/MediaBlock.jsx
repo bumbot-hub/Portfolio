@@ -3,7 +3,7 @@ import './MediaBlock.css'
 // Frame for an image: proportions, border + hard shadow, hover behaviour.
 // Knows nothing about projects — used by project subpages and case studies.
 //
-// size:   'big' | 'small'        → proportions (see .media--* in MediaBlock.css)
+// size:   'big' | 'small' | 'wide'       → proportions (see .media--* in MediaBlock.css)
 // border: 'left' | 'center' | 'right'       → direction of the hard shadow (default 'left' = bottom-left)
 // src:    path relative to public/, no leading slash ('images/x.webp'); empty = placeholder
 // children: rendered on top of the image
