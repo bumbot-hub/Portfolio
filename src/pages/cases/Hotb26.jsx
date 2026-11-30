@@ -16,20 +16,11 @@ import './hotb26.css'
 
 const challenges = [
     { key: 'A', title: 'Team_consistency', text: 'Five designers, dozens of formats, one brand. Before anyone could start, the team needed a shared base: a defined identity, ready-to-use assets and example graphics to follow, so everything made before and during the event would look like it came from one hand.' },
-    { key: 'B', title: 'Digital_to_print', text: 'The palette had to work everywhere, from glowing screens to matte paper, CMYK print and DTF transfers on black cotton. I adjusted the colours and built a matching print set, so the brand looked the same on screen and on paper.' },
-    { key: 'C', title: 'Worth_keeping', text: 'Consistency alone isn’t enough: the designs also had to catch the eye and start tying a recognisable look to the event. The stickers were the test, since they had to be good enough that participants would proudly put them on their laptops and carry the brand beyond the hackathon.' },
-    { key: 'D', title: 'Approval_deadlines', text: 'Honorary patronage came with rules: every piece carrying a patron’s logo had to be approved by them before it could be published or printed. With five patrons, every approval round set the pace and tightened already short deadlines.' },
+    { key: 'B', title: 'Digital_to_print', text: 'The palette had to work on glowing screens, matte paper, CMYK print and DTF transfers on black cotton, so I built a matching print set of colours.' },
+    { key: 'C', title: 'Built_to_last', text: 'Every year the look had been reinvented, so the event never built a face people could recognise. The goal: an identity memorable enough to tie to HOTB, and documented well enough to outlive the edition.' },
+    { key: 'D', title: 'Approval_deadlines', text: 'Five patrons had to approve every piece carrying their logo, in two to five rounds each. Late sponsor logos, changing category details and fixed print dates kept squeezing the time left for design.' },
 ]
 
-// Pasek w „03 Visual system” — screeny z identyfikacji. Dodawaj/usuwaj dowolnie, kolejność = kolejność na pasku.
-// Obrazki mogą mieć różne proporcje: wysokość paska jest stała, szerokość dopasuje się sama.
-const visualSystem = [
-    { src: "images/hotb/color-palette.webp", label: 'palette — digital' },
-    { src: "images/hotb/typo.webp", label: 'typography' },
-    { src: "images/hotb/assets.webp", label: 'wireframe line art' },
-    { src: "images/hotb/icons.webp", label: 'category icons' },
-    //{ src: null, label: 'dithering accents' },
-]
 
 // „04 Gallery” — scena z mockupami: dane i opis pól w ./hotb26Stage.js
 // „07 On site” — zdjęcia z eventu, na których widać grafiki. Jeden rząd, klik = powiększenie.
@@ -79,24 +70,20 @@ export default function Hotb26() {
                 <h2 className="hotb-question" data-anim="fade">What do you do when every edition starts almost from scratch?</h2>
                 <div className="hotb-body" data-anim="fade">
                     <p>
-                        Heroes of the Brain is a 24-hour neurohackathon run by the KN Neuron student research group
-                        and the student government at Wrocław University of Science and Technology, where teams build
-                        projects on brain–computer interface technology, mostly EEG.
+                        Heroes of the Brain is a 24-hour neurohackathon run by the KN Neuron research group and the
+                        faculty student council (WRSS W4N) at Wrocław University of Science and Technology, where teams
+                        build brain–computer interface projects, mostly with EEG.
                     </p>
                     <p>
-                        2026 was the third edition. The logo and core colours had carried over from year to year, but
-                        everything around them — layouts, graphic elements, typography — was reinvented each time. Not
-                        because the earlier directions were weak: the identity was simply never written down, or at
-                        least never handed over to the next team. On top of that, last year’s printed materials came out
-                        too dark to read. Having worked on the 2025 edition, I knew where things broke — partly because
-                        I’d broken some of them myself 🤓.
+                        2026 was the third edition. The logo and core colours carried over each year, but layouts, graphics
+                        and typography were reinvented every time. Not because earlier directions were weak: the identity
+                        was simply never written down or handed over. Last year’s prints also came out too dark to read.
+                        Having worked on the 2025 edition, I knew where things broke, partly because I’d broken some of them myself 🤓
                     </p>
                     <p>
-                        I didn’t want to simply extend the 2025 look, as it never quite matched the event’s DNA, and very
-                        little survived from 2024. So instead of picking one, I took the strongest parts of both, added new
-                        elements that push the cyberpunk aesthetic further, and documented it all, so future teams can
-                        build on it instead of starting over. As Art Director I set the direction, led a team of five
-                        designers and handled everything from briefs and patron approvals to print-ready files.
+                        Instead of extending the 2025 look, which never quite matched the event, I took the strongest
+                        parts of both previous editions, pushed the cyberpunk aesthetic further and documented everything,
+                        so the next team can build on it instead of starting over.
                     </p>
                 </div>
             </section>
@@ -104,7 +91,7 @@ export default function Hotb26() {
             {/* ---------- 02 Challenge ---------- */}
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">02 · Challenge</p>
-                <h2 className="hotb-question" data-anim="fade">How do you ship one consistent brand with five designers - on a schedule you don’t control?</h2>
+                <h2 className="hotb-question" data-anim="fade">How do you keep five designers on one brand - and still hit every deadline?</h2>
                 <div className="hotb-cards" data-anim="cascade">
                     {challenges.map((c) => (
                         <div key={c.key} className="hotb-card">
@@ -136,9 +123,9 @@ export default function Hotb26() {
                 />
                 <div className="hotb-body" data-anim="fade">
                     <p>
-                        For print, every colour got its own CMYK version, adjusted for how ink behaves on paper: toning
-                        down the intense purple, which CMYK can’t reproduce, and softening the lime so it doesn’t turn flat.
-                        Dithering stayed in the toolkit as an optional texture, and I encouraged the team to explore it in their briefs.
+                        For print, every colour got a CMYK version adjusted for ink on paper: the intense purple toned down,
+                        since CMYK can’t reproduce it, and the lime softened so it doesn’t turn flat. I also added dithering
+                        to the toolkit as an optional texture and encouraged the team to explore it in their briefs.
                     </p>
                 </div>
             </section>
@@ -154,10 +141,10 @@ export default function Hotb26() {
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">05 · Process</p>
                 <ol className="hotb-log mono" data-anim="type">
-                    <li><span className="hotb-log-key">&gt; direction:</span> Set the look, palette and templates in one shared Figma project for the whole team.</li>
-                    <li><span className="hotb-log-key">&gt; briefs:</span> Wrote a brief for each piece in ClickUp and reviewed every draft with specific feedback.</li>
-                    <li><span className="hotb-log-key">&gt; approvals:</span> Ran sign-off rounds with ministries, the university and the city, and adapted patron logos for dark backgrounds.</li>
-                    <li><span className="hotb-log-key">&gt; production:</span> Checked every file before it went out: correct format and scale, everything in vectors, CMYK colours, bleed and cut lines, matched to each printer’s requirements.</li>
+                    <li><span className="hotb-log-key">&gt; direction:</span> One shared Figma project with the look, palette and templates.</li>
+                    <li><span className="hotb-log-key">&gt; briefs:</span> A ClickUp brief for every piece, and specific feedback on every draft.</li>
+                    <li><span className="hotb-log-key">&gt; approvals:</span> Sign-off rounds with ministries, the university and the city; patron logos adapted for dark backgrounds.</li>
+                    <li><span className="hotb-log-key">&gt; production:</span> Every file checked before print: format, scale, vectors, CMYK, bleed and cut lines, matched to each printer.</li>
                 </ol>
             </section>
 
@@ -166,11 +153,10 @@ export default function Hotb26() {
                 <p className="hotb-kicker mono" data-anim="fade">06 · Outcome</p>
                 <h2 className="hotb-question" data-anim="fade">Did it work?</h2>
                 <ul className="hotb-list" data-anim="stagger">
-                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">A</b> Five designers, one brand: every piece, before and during the event, built on the same system.</span></li>
-                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">B</b> Readable prints this time, with only one sticker, the one on a lime background, drifting slightly in colour.</span></li>
-                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">C</b> Stickers people <mark className="todo-mark">actually put on their laptops</mark>.</span></li>
-                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">D</b> Every piece signed off by all five patrons and sent to print on schedule — despite late sponsor logos and category details that kept changing.</span></li>
-                    <li><span className="hotb-check mono">[+]</span><span>A documented brand book, ready for whoever leads the next edition — so it doesn’t start from zero.</span></li>
+                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">A</b> One system behind every piece, before and during the event: 70 pieces across 9 types of material.</span></li>
+                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">B</b> Readable prints, with only one sticker, the one on lime, drifting slightly in colour.</span></li>
+                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">C</b> A documented brand book, ready for the next edition’s team: the first step towards a look people recognise year after year.</span></li>
+                    <li><span className="hotb-check mono">[✓]</span><span><b className="hotb-key mono">D</b> All five patrons signed off and everything went to print on time, despite late logos and shifting details.</span></li>
                 </ul>
             </section>
 
@@ -185,12 +171,27 @@ export default function Hotb26() {
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">08 · What I'd improve</p>
                 <ul className="hotb-list" data-anim="stagger">
-                    <li><span className="hotb-box mono">[ ]</span><span>Write the team rules down early: one shared Figma file, file naming, and where tasks live.</span></li>
-                    <li><span className="hotb-box mono">[ ]</span><span>Plan every graphic up front: a full list of what needs to be made, reviewed by the other coordinators, so the scope is clear from day one.</span></li>
-                    <li><span className="hotb-box mono">[ ]</span><span>Give the partnerships team a ready-made line for their emails, asking every sponsor, patron and partner for a white or dark-background logo from the start.</span></li>
-                    <li><span className="hotb-box mono">[ ]</span><span>Rethink social media: more engaging content that invites interaction and reaches beyond the usual audience.</span></li>
-                    <li><span className="hotb-box mono">[ ]</span><span>Design for the venue too: infographics, team and table signage and a room map, so participants and the jury always know where to go.</span></li>
-                    <li><span className="hotb-box mono">[ ]</span><span>Go fully English across every material from day one.</span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Set the team rules on day one.</b>{' '}One shared
+                        Figma file, file naming and where tasks live, written down before the first brief, not agreed
+                        along the way.
+                    </span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Plan every graphic up front.</b>{' '}A full list of
+                        deliverables, reviewed by the other coordinators, so the scope is clear from the start.
+                    </span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Ask for logos early.</b>{' '}A ready-made line for
+                        the partnerships team’s emails, asking every sponsor, patron and partner for a white or dark-background
+                        logo from the first contact.
+                    </span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Make social media worth engaging with.</b>{' '}
+                        The templates kept posts consistent; next time the content should invite interaction and reach
+                        beyond the usual audience.
+                    </span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Design for the venue, not just the event.</b>{' '}
+                        Infographics, team and table signage and a room map, so participants and the jury always know where to go.
+                    </span></li>
+                    <li><span className="hotb-box mono">[!]</span><span><b>Go fully English from day one.</b>{' '}
+                        One language across every material, instead of switching on only a few.
+                    </span></li>
                 </ul>
             </section>
         </article>
