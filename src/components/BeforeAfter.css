@@ -23,26 +23,33 @@
 
 /* linia podziału + uchwyt */
 .ba__line{
-    position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2.5px;
+    position: absolute; top: 0; bottom: 0; left: var(--pos); width: 4px;
     transform: translateX(-50%); background: var(--ink); pointer-events: none;
 }
 .ba__knob{
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    padding: 6px 8px; font-size: 12px; font-weight: 700; line-height: 1;
-    background: var(--lime); color: var(--ink); border: 2px solid var(--ink);
-    pointer-events: auto; cursor: ew-resize;
+    display: flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px; font-size: 16px; font-weight: 700; line-height: 1;
+    background: var(--lime); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 50%;
+    box-shadow: 3px 3px 0 var(--ink);
+    pointer-events: auto; cursor: ew-resize; transition: transform 0.2s, box-shadow 0.2s;
 }
+.ba__knob:hover, .ba__knob:focus-visible{ transform: translate(-50%, -50%) scale(1.08); outline: none; }
+.ba:active .ba__knob{ box-shadow: 0 0 0 var(--ink); transform: translate(calc(-50% + 3px), calc(-50% + 3px)); }
 
-/* etykiety lat */
+/* jedna etykieta na środku: pokazuje wersję, której jest więcej na ekranie */
 .ba__label{
-    position: absolute; top: 10px; z-index: 1;
-    padding: 2px 8px; font-size: 12px; font-weight: 700;
-    background: var(--ink); color: var(--off-white);
-    transition: background 0.3s, color 0.3s;
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1;
+    display: grid; pointer-events: none;
 }
-.ba__label--before{ left: 10px; }
-.ba__label--after{ right: 10px; }
-.ba__label.is-active{ background: var(--lime); color: var(--ink); }
+.ba__label-text{
+    grid-area: 1 / 1; justify-self: center;
+    padding: 4px 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    background: var(--ink); color: var(--off-white); border: 2px solid var(--ink);
+    opacity: 0; transform: translateY(-6px); transition: opacity 0.25s, transform 0.25s;
+}
+.ba__label-text--after{ background: var(--lime); color: var(--ink); }
+.ba__label-text.is-shown{ opacity: 1; transform: none; }
 
 .ba__hint{
     position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1;

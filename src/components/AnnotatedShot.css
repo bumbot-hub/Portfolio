@@ -1,0 +1,78 @@
+/* =========================================================
+   AnnotatedShot — zrzut ekranu z numerowanymi znacznikami (AnnotatedShot.jsx)
+   Kolory: --ashot-accent (znacznik aktywny), --card-bg (tło placeholdera) — podstrona może je nadpisać.
+   ========================================================= */
+.ashot{
+    --ashot-accent: var(--lime);
+    margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);   /* zrzuty PC: obraz szerszy niż lista */
+    gap: 32px; align-items: center;
+}
+.ashot__media{ display: flex; justify-content: center; min-width: 0; }
+
+.ashot__img{
+    position: relative; width: 100%; max-height: 80vh;
+    background: var(--card-bg); border: 2.5px solid var(--ink);
+}
+.ashot__img img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.ashot__ph{
+    display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+    padding: 12px; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted);
+}
+
+.ashot__pin{
+    position: absolute; transform: translate(-50%, -50%);
+    width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    background: var(--ink); color: var(--off-white); border: 2px solid var(--off-white);
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+.ashot__pin.is-active, .ashot__pin:focus-visible{
+    transform: translate(-50%, -50%) scale(1.2);
+    background: var(--ashot-accent); color: var(--ink); border-color: var(--ink); outline: none;
+}
+
+.ashot__notes{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ashot__note{
+    display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: baseline;
+    padding: 10px 12px; border: 2px solid transparent;
+    font-size: 16px; line-height: 1.6; transition: border-color 0.15s, background 0.15s;
+}
+.ashot__note.is-active{ border-color: var(--ink); background: var(--card-bg); }
+.ashot__num{
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    font-size: 12px; font-weight: 700; background: var(--ink); color: var(--off-white);
+}
+.ashot__note.is-active .ashot__num{ background: var(--ashot-accent); color: var(--ink); }
+
+/* layout="popover": obraz na całą szerokość, opis w kafelku obok klikniętego znacznika */
+.ashot--popover{ grid-template-columns: 1fr; gap: 0; }
+.ashot--popover .ashot__pin{ width: 36px; height: 36px; font-size: 15px; }
+.ashot__pin.is-idle{ animation: ashot-pulse 2s ease-out infinite; }
+.ashot__pin.is-idle:nth-of-type(2){ animation-delay: 0.3s; }
+.ashot__pin.is-idle:nth-of-type(3){ animation-delay: 0.6s; }
+@keyframes ashot-pulse{
+    0%{ box-shadow: 0 0 0 0 rgba(20, 21, 15, 0.45); }
+    70%, 100%{ box-shadow: 0 0 0 12px rgba(20, 21, 15, 0); }
+}
+.ashot__pop{
+    display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: baseline;
+    padding: 14px 16px; font-size: 15px; line-height: 1.55;
+    background: var(--off-white); border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+}
+.ashot__pop .ashot__num{ background: var(--ashot-accent); color: var(--ink); }
+.ashot__pop--float{ position: absolute; z-index: 2; width: min(320px, 40%); animation: ashot-pop 0.22s ease-out; }
+@keyframes ashot-pop{ from{ opacity: 0; scale: 0.94; } }
+.ashot__pop--below{ display: none; }
+.ashot__hint{ grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce){
+    .ashot__pin.is-idle, .ashot__pop--float{ animation: none; }
+}
+
+@media (max-width: 860px){
+    /* telefon: kafelek nie mieści się na obrazie — opis pod zrzutem */
+    .ashot__pop--float{ display: none; }
+    .ashot__pop--below{ display: grid; margin-top: 20px; }
+    .ashot{ grid-template-columns: 1fr; gap: 20px; }
+}

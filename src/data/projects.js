@@ -56,8 +56,8 @@ export const projects = [
     {
         slug: 'neuro-randki',
         heading: 'Neuro Randki',
-        description: 'A UI redesign of the app, done at the development team’s request.',
-        tags: ['UI REDESIGN'],
+        description: 'A UI redesign and a new logo for a web app used at events, done at the development team’s request.',
+        tags: ['UI REDESIGN', 'LOGO'],
         tile: 'wide',
         tone: 'lime',
         media: null,

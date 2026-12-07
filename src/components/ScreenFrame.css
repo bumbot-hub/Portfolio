@@ -1,0 +1,37 @@
+/* =========================================================
+   ScreenFrame — ramka okna przeglądarki / aplikacji desktopowej (ScreenFrame.jsx)
+   ========================================================= */
+.screen{
+    width: 100%; border: 2.5px solid var(--ink); border-radius: 10px; overflow: hidden;
+    background: var(--card-bg); box-shadow: 6px 6px 0 var(--ink);
+}
+.screen__bar{
+    display: flex; align-items: center; gap: 12px; height: 28px; padding: 0 12px;
+    background: var(--off-white); border-bottom: 2px solid var(--ink);
+}
+.screen__dots{ display: flex; gap: 5px; flex: none; }
+.screen__dots i{ width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); }
+/* adres: sam tekst na środku, bez ramki */
+.screen__address{
+    flex: 1; min-width: 0; text-align: center;
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.screen__title{ flex: 1; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-right: 42px; }
+
+.screen__body{ position: relative; aspect-ratio: var(--screen-ratio); overflow: hidden; }
+/* zawartość wypełnia cały ekran (BeforeAfter, obraz, AnnotatedShot) */
+.screen__body > *{ width: 100%; height: 100%; }
+.screen__body .ashot__img{ border: none; max-height: none; aspect-ratio: auto !important; }
+
+@media (max-width: 560px){
+    .screen{ box-shadow: 4px 4px 0 var(--ink); }
+    .screen__bar{ height: 22px; }
+    .screen__dots i{ width: 8px; height: 8px; }
+    .screen__address, .screen__title{ display: none; }
+}
+
+
+/* pusty element po prawej, żeby adres był na środku okna (równoważy kropki) */
+.screen--browser .screen__bar::after{ content: ''; width: 34px; flex: none; }
+@media (max-width: 560px){ .screen--browser .screen__bar::after{ display: none; } }

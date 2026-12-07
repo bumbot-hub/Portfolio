@@ -1,0 +1,109 @@
+/* =========================================================
+   Podstrona: Neuro Randki (NeuroRandki.jsx)
+   Klasy z prefiksem nr- — nie gryzą się z innymi projektami.
+   ========================================================= */
+.nr{ --nr-orange: #FF9B1A; --nr-gap: clamp(48px, 5.5vw, 80px); display: flex; flex-direction: column; gap: var(--nr-gap); }
+.nr p{ margin: 0; }
+.nr-kv{ margin-top: calc(28px - var(--nr-gap)); }
+
+/* hero */
+.nr-hero{ display: flex; flex-direction: column; gap: 20px; }
+.nr .nr-title{ margin: 0; font-family: 'Doto', monospace; font-size: clamp(30px, 6.6vw, 88px); line-height: 1.1; font-weight: 900; overflow-wrap: anywhere; }
+.nr-title::after{ content: '_'; animation: nr-blink 1s steps(1) infinite; }
+@keyframes nr-blink{ 50%{ opacity: 0; } }
+.nr-lead{ font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6; }
+.nr-meta{
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 8px 0 0; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+}
+.nr-meta > div{ padding: 16px 18px; border-left: 2px solid var(--ink); background-color: var(--off-white); }
+.nr-meta > div:first-child{ border-left: none; }
+.nr-meta dt{ font-size: 12px; font-weight: 700; color: var(--dark-green); margin-bottom: 6px; }
+.nr-meta dd{ margin: 0; font-size: 15px; font-weight: 700; }
+
+/* section head */
+.nr-section{ display: flex; flex-direction: column; gap: 24px; }
+.nr .nr-kicker{ margin-bottom: -12px; color: var(--darker-green); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.nr-question{ margin: 0; font-size: clamp(22px, 2.8vw, 36px); line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; }
+.nr-body{ display: flex; flex-direction: column; gap: 14px; }
+.nr-body p, .nr-list li{ font-size: 17px; line-height: 1.7; }
+
+
+/* 03 identity */
+.nr .nr-sub{ margin: 16px 0 -8px; font-size: 14px; font-weight: 700; color: var(--dark-green); }
+.nr-grid{ display: grid; gap: 24px; }
+/* logo: mniejszy margines wewnątrz kafla, żeby logo było większe */
+.nr-logo .media{ background: #FFFFFF; }
+.nr-logo .media img{ padding: 7%; }
+.nr-grid--3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nr-grid--4{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.nr-swatches{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.nr-swatch{ display: flex; flex-direction: column; gap: 6px; }
+.nr-swatch-chip{ aspect-ratio: 4/3; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin-bottom: 6px; }
+.nr-swatch-name{ font-size: 13px; font-weight: 700; }
+
+.nr-type{ margin: 0; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--off-white); }
+.nr-type-row{ display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 14px 18px; }
+.nr-type-row + .nr-type-row{ border-top: 2px solid var(--ink); }
+.nr-type-row dt{ font-size: 12px; font-weight: 700; color: var(--dark-green); }
+.nr-type-row dd{ margin: 0; }
+.nr-type-name{ font-size: clamp(18px, 2vw, 24px); font-weight: 700; }
+.nr-type-spec{ font-size: 14px; color: var(--muted); white-space: nowrap; }
+
+/* 04 redesign: galeria — zakładki na środku nad zrzutem; zrzut (Old / New) po lewej, decyzje po prawej */
+.nr-gallery{ display: flex; flex-direction: column; gap: 20px; }
+/* pasek zakładek ma szerokość kolumny ze zrzutem (3 z 4 części minus odstęp), żeby środek wypadał nad zrzutem */
+.nr-gallery-bar{ width: calc((100% - 32px) * 0.75); }
+.nr-tabs{ display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.nr-tab{
+    padding: 6px 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--off-white); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.nr-tab:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.nr-tab:active{ transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.nr-tab.is-active{ background: var(--nr-orange); }
+.nr-tab:focus-visible{ outline: 2px solid var(--nr-orange); outline-offset: 3px; }
+.nr-screen-row{ display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.nr-screen-text{ animation: nr-in 0.3s ease-out; }
+@keyframes nr-in{ from{ opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce){ .nr-screen-text{ animation: none; } }
+
+/* 05 handoff: link do repo */
+.nr-link{
+    font-weight: 700; color: var(--ink); text-decoration: none;
+    background: linear-gradient(var(--lime), var(--lime)) 0 100% / 100% 0.35em no-repeat;
+    padding: 0 2px; transition: background-size 0.2s;
+}
+.nr-link:hover, .nr-link:focus-visible{ background-size: 100% 100%; outline: none; }
+
+/* listy: outcome / decyzje / improve */
+.nr-list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.nr-list li{ display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline; }
+.nr-check, .nr-arrow{ color: var(--dark-green); font-weight: 700; }
+.nr-arrow{ font-size: 14px; }
+
+@media (max-width: 860px){
+    .nr-meta{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nr-meta > div:nth-child(3){ border-left: none; }
+    .nr-meta > div:nth-child(n+3){ border-top: 2px solid var(--ink); }
+    .nr-grid--3{ grid-template-columns: 1fr; }
+    .nr-grid--4, .nr-swatches{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nr-type-row{ grid-template-columns: 1fr; gap: 4px; }
+    .nr-screen-row{ grid-template-columns: 1fr; gap: 24px; }
+    .nr-gallery-bar{ width: 100%; }
+}
+
+/* 03 inspiracje: zdjęcia wypełniają kafel; automat „Love Meter” przycięty od góry, żeby napis został */
+.nr-inspo .media img{ padding: 0; object-fit: cover; }
+.nr-inspo .media:first-child img{ object-position: top; }
+/* Y2K logos: cała plansza, bez przycinania */
+.nr-inspo .media:nth-child(3){ background: #FFFFFF; }
+.nr-inspo .media:nth-child(3) img{ object-fit: contain; }
+
+/* 03 assety: ikony serc i tło z rastrem wypełniają cały kafel (serce-przycisk i kot zostają na środku z marginesem) */
+.nr-assets .media:nth-child(n+3) img{ padding: 0; object-fit: cover; }
+
+/* 04 / 05: uchwyt suwaka w pomarańczu projektu zamiast limonki */
+.nr .ba__knob{ background: var(--nr-orange); }

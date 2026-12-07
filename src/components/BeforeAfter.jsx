@@ -6,17 +6,20 @@ import './BeforeAfter.css'
 // Desktop: przeciągasz suwak (myszką albo strzałkami na klawiaturze).
 // Telefon / ekran dotykowy: dotknięcie przełącza widok z animacją, każde kolejne — z powrotem.
 // before/after: ścieżki względem public/; null = placeholder. labels: podpisy obu wersji.
+// initial: startowa pozycja suwaka na desktopie (ile % zajmuje „before”), np. 92 = prawie cały stary widok.
+// Jedna etykieta na środku u góry pokazuje wersję, której jest więcej na ekranie, i podmienia się razem z obrazem.
 const TAP_QUERY = '(max-width: 860px), (pointer: coarse)'
 
 const clamp = (v) => Math.min(100, Math.max(0, v))
 
-export default function BeforeAfter({ before, after, labels = ['2025', '2026'], alt = '' }) {
+
+export default function BeforeAfter({ before, after, labels = ['2025', '2026'], alt = '', initial = 50 }) {
     const ref = useRef(null)
     const dragging = useRef(false)
     const tap = useMediaQuery(TAP_QUERY)
     // pos = ile % szerokości (od lewej) zajmuje wersja „before”
-    const [pos, setPos] = useState(tap ? 100 : 50)
-    useEffect(() => { setPos(tap ? 100 : 50) }, [tap])
+    const [pos, setPos] = useState(tap ? 100 : initial)
+    useEffect(() => { setPos(tap ? 100 : initial) }, [tap, initial])
 
     const fromPointer = (e) => {
         const r = ref.current.getBoundingClientRect()
@@ -50,8 +53,10 @@ export default function BeforeAfter({ before, after, labels = ['2025', '2026'], 
             <div className="ba__layer ba__layer--after">{img(after, labels[1])}</div>
             <div className="ba__layer ba__layer--before">{img(before, labels[0])}</div>
 
-            <span className={`ba__label ba__label--before mono${tap && showingBefore ? ' is-active' : ''}`}>{labels[0]}</span>
-            <span className={`ba__label ba__label--after mono${tap && !showingBefore ? ' is-active' : ''}`}>{labels[1]}</span>
+            <span className="ba__label mono" aria-live="polite">
+                <span className={`ba__label-text${showingBefore ? ' is-shown' : ''}`}>{labels[0]}</span>
+                <span className={`ba__label-text ba__label-text--after${showingBefore ? '' : ' is-shown'}`}>{labels[1]}</span>
+            </span>
 
             <div className="ba__line" aria-hidden={tap || undefined}>
                 {!tap && (

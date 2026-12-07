@@ -9,6 +9,7 @@ import './Subpage.css'
 // Każda podstrona ma swój układ i treść. Nowy projekt = nowy plik + jedna linijka tutaj.
 const casePages = {
     'hotb-26': lazy(() => import('./cases/Hotb26.jsx')),
+    'neuro-randki': lazy(() => import('./cases/NeuroRandki.jsx')),
 }
 
 export default function Project() {
