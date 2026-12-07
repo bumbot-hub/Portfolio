@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import MediaBlock from '../../components/MediaBlock.jsx'
 import BeforeAfter from '../../components/BeforeAfter.jsx'
 import AnnotatedShot from '../../components/AnnotatedShot.jsx'
@@ -75,7 +74,6 @@ export default function BrainPalette() {
             {/* ---------- Hero ---------- */}
             <header className="bp-hero">
                 <div className="bp-hero-inner" data-anim="hero">
-                    <Link to="/#projects" className="page-back mono" aria-label="Back to all projects">&lt;</Link>
                     <h1 className="bp-title" data-anim="scramble">Brain Palette</h1>
                     <p className="bp-lead">
                         An identity and UI for a KN Neuron desktop app that analyses brain waves (EEG) in response

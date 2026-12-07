@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import MediaBlock from '../../components/MediaBlock.jsx'
 import Stage from '../../components/Stage.jsx'
 import ExplodedPoster from '../../components/ExplodedPoster.jsx'
@@ -40,7 +39,6 @@ export default function Hotb26() {
         <article className="hotb" ref={ref}>
             {/* ---------- Hero ---------- */}
             <header className="hotb-hero" data-anim="hero">
-                <Link to="/#projects" className="page-back mono" aria-label="Back to all projects">&lt;</Link>
                 <h1 className="hotb-title pixel" data-anim="scramble">Heroes of the Brain</h1>
                 <p className="hotb-lead">
                     Third edition, first complete system. I art-directed a five-person team through everything

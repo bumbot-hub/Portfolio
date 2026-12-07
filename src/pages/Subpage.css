@@ -8,14 +8,29 @@
 }
 .page-title{ font-size: clamp(22px, 4vw, 48px); line-height: 1.3; font-weight: 400; margin: 0; }
 .page-lead{ font-size: 18px; line-height: 1.7; max-width: 65ch; margin: 0; }
-/* strzałka powrotu „<” */
+/* strzałka powrotu „<” — w lewym marginesie obok tytułu, przy scrollu zostaje na ekranie pod menu.
+   .page-back-rail: szyna od górnej krawędzi treści do dołu strony; strzałka jest w niej sticky.
+   --title-lh: wysokość linii tytułu danej podstrony (ustawiana niżej), żeby strzałka była na środku tytułu.
+   Na wąskich ekranach (mały margines) strzałka stoi nad tytułem i nie jest sticky. */
+.page{ position: relative; --back-size: clamp(32px, 4vw, 48px); --title-lh: calc(clamp(22px, 4vw, 48px) * 1.3); }
+.page:has(.nr), .page:has(.hotb){ --title-lh: calc(clamp(30px, 6.6vw, 88px) * 1.1); }
+.page:has(.bp){ --title-lh: clamp(36px, 7vw, 96px); }
+.page-back-rail{
+    position: absolute; top: calc(48px + var(--nav-h)); bottom: 0;
+    right: calc(100% - var(--pad) + clamp(12px, 1.6vw, 28px));
+}
 .page-back{
-    align-self: flex-start;
-    font-size: clamp(32px, 4vw, 48px); line-height: 1; font-weight: 700;
-    color: var(--dark-green);
+    position: sticky; top: calc(var(--nav-h) + 24px); display: block;
+    margin-top: calc((var(--title-lh) - var(--back-size)) / 2);
+    font-size: var(--back-size); line-height: 1; font-weight: 700;
+    color: var(--lime);
     transition: transform 0.12s;
 }
 .page-back:hover{ transform: translateX(-6px); }
+@media (max-width: 860px){
+    .page-back-rail{ position: static; margin-bottom: -16px; }
+    .page-back{ position: static; margin-top: 0; display: inline-block; }
+}
 .page-btn{ align-self: flex-start; padding: 12px 22px; font-weight: 700; }
 
 .case-header{ display: flex; flex-direction: column; gap: 16px; }

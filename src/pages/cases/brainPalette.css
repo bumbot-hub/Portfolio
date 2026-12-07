@@ -13,6 +13,8 @@
     --ink: #26241F; --muted: #7A746A; --dark-green: #57524A;
     --lime: #F7F5F1; --green: #26241F;
 }
+/* strzałka powrotu: „limonka” jest tu prawie biała, więc strzałka w kolorze tekstu */
+.case-bg:has(.bp) .page-back{ color: var(--ink); }
 
 .bp{
     /* paleta podstrony — nadpisuje kolory globalne, więc wspólne komponenty

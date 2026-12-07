@@ -126,7 +126,6 @@ export default function NeuroRandki() {
         <article className="nr" ref={ref}>
             {/* ---------- Hero ---------- */}
             <header className="nr-hero" data-anim="hero">
-                <Link to="/#projects" className="page-back mono" aria-label="Back to all projects">&lt;</Link>
                 <h1 className="nr-title pixel" data-anim="scramble">neuro randki</h1>
                 <p className="nr-lead">
                     A UI redesign and a new logo for a web app, designed for PC and used mostly at KN Neuron events.

@@ -30,6 +30,10 @@ export default function Project() {
 
     const page = (
         <main className="page side-pad">
+            {/* strzałka powrotu: szyna na całą wysokość strony w lewym marginesie, strzałka w niej jest sticky */}
+            <div className="page-back-rail">
+                <Link to="/#projects" className="page-back mono" aria-label="Back to all projects">&lt;</Link>
+            </div>
             {CasePage ? (
                 <Suspense fallback={<p className="mono">loading…</p>}>
                     <CasePage />
@@ -37,7 +41,6 @@ export default function Project() {
             ) : (
                 // Projekt bez własnej podstrony — prosty widok z danych w projects.js
                 <>
-                    <Link to="/#projects" className="page-back mono" aria-label="Back to all projects">&lt;</Link>
                     <header className="case-header">
                         <h1 className="page-title pixel">{project.heading}</h1>
                         <div className="feat-tags">
