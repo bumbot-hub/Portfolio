@@ -10,6 +10,7 @@ import './Subpage.css'
 const casePages = {
     'hotb-26': lazy(() => import('./cases/Hotb26.jsx')),
     'neuro-randki': lazy(() => import('./cases/NeuroRandki.jsx')),
+    'brain-palette': lazy(() => import('./cases/BrainPalette.jsx')),
 }
 
 export default function Project() {

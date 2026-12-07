@@ -58,11 +58,23 @@ export const projects = [
         heading: 'Neuro Randki',
         description: 'A UI redesign and a new logo for a web app used at events, done at the development team’s request.',
         tags: ['UI REDESIGN', 'LOGO'],
-        tile: 'wide',
+        tile: 'big',
         tone: 'lime',
         media: null,
         image: null,
         imageLabel: 'app screens'
+    },
+    {
+        slug: 'brain-palette',
+        heading: 'Brain Palette',
+        tileTitle: 'Brain\nPalette',
+        description: 'An identity and UI for a KN Neuron desktop app that analyses brain waves (EEG) in response to colours shown on screen.',
+        tags: ['IDENTITY', 'UI'],
+        tile: 'wide',
+        tone: 'paper',
+        media: null,
+        image: null,
+        imageLabel: 'menu screens'
     },
 ]
 
@@ -84,9 +96,9 @@ export const logofolio = [
 // (kolumna po kolumnie, luki wypełniają się same; na telefonie 4 rzędy).
 // 'slug' = projekt, 'logofolio' = kafel z logotypami. Czego tu nie ma, trafia na koniec.
 // Aktualny układ (desktop):
-//   HOTB HOTB  BMeow  NIDE NIDE  LOGO LOGO
-//   HOTB HOTB  Noct   NIDE NIDE  NRan NRan
+//   HOTB HOTB  BMeow  NIDE NIDE  LOGO LOGO  NRan NRan
+//   HOTB HOTB  Noct   NIDE NIDE  BPal BPal  NRan NRan
 export const homeGrid = [
-    'hotb-26', 'better-meow', 'neuron-ide',
-    'logofolio', 'neuro-randki', 'nocturne'
+    'hotb-26', 'better-meow', 'nocturne', 'neuron-ide',
+    'logofolio', 'brain-palette', 'neuro-randki'
 ]
