@@ -135,6 +135,7 @@
 .stage-panel__num{ font-size: 12px; font-weight: 700; color: var(--dark-green); }
 .stage-panel__title{ margin: 0; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.05; }
 .stage-panel__caption{ font-size: 16px; line-height: 1.6; }
+.stage-panel__caption, .stage-m__caption{ font-family: var(--font-text); letter-spacing: -0.005em; }
 .stage-panel__credit{ font-size: 12px; color: var(--muted); }
 
 .stage-close{

@@ -22,7 +22,7 @@
 //                       albo wideo MP4/WebM ('media/hotb-deck.mp4', lżejsze niż GIF); null = placeholder.
 //                       Proporcje animacji najlepiej 16:10 (jak ekran), inaczej brzegi zostaną przycięte.
 //
-// credit — kto co zrobił; [?] = do uzupełnienia.
+// credit — kto co zrobił.
 
 // Tło sceny: ścieżka względem public/ (np. 'images/hotb/stage/bg.webp'); null = granat z miękkim światłem z góry.
 export const stageBg = null
@@ -31,21 +31,21 @@ export const stage = [
     {
         id: 'rollup', type: 'static', title: 'Roll-up',
         caption: 'Signed off by every patron, readable from across the hall.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Basia · art direction: me',
         x: -4, y: 3, w: 35, z: 2, ratio: 0.786,   // obrazek z cieniem po lewej, sam baner to prawa połowa
         image: 'images/hotb/stage/rollup.webp', flat: 'images/hotb/rollup_26.webp',
     },
     {
         id: 'poster', type: 'static', title: 'Poster A3',
         caption: 'A3 poster, screen version and Facebook covers.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: me',
         x: 31, y: 8, w: 13, z: 1, ratio: 0.71, rot: -2,
         image: null, flat: 'images/hotb/plakat_A3.webp',
     },
     {
         id: 'laptop', type: 'laptop', title: 'Presentations & social media',
         caption: 'Opening and closing decks, plus templates that let the whole team post fast and on-brand.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: me',
         x: 35, y: 30, w: 37, z: 3, ratio: 1.494,
         image: 'images/hotb/stage/laptop.webp', flat: null,
         // ekran w % obrazka laptopa — wyliczone z wyciętego green screenu, nie ruszaj przy tym mockupie
@@ -58,14 +58,14 @@ export const stage = [
     {
         id: 'badge', type: 'flip', title: 'ID badge',
         caption: 'A colour per role, readable from across the room.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Marzena · art direction: me',
         x: 72, y: 3, w: 10, z: 3, ratio: 0.396, rot: 3,   // mockup razem ze smyczą
         image: 'images/hotb/stage/badge.webp', back: null, flat: 'images/hotb/ID_26.webp',
     },
     {
         id: 'tshirt', type: 'static', title: 'Crew T-shirt',
         caption: 'A team design, vectorised for DTF print on black cotton.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Patrycja · art direction: me',
         x: 83, y: 40, w: 15, z: 2, ratio: 0.95,
         image: null, flat: null,
     },
@@ -73,28 +73,28 @@ export const stage = [
     {
         id: 'sticker1', type: 'static', title: 'Sticker 1/4',
         caption: 'One of four, picked from team proposals and made print-ready.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Filip · art direction: me',
         x: 25, y: 79, w: 8, z: 5, ratio: 1, rot: -12,
         image: 'images/hotb/sticker_1.webp', flat: 'images/hotb/sticker_1.webp',
     },
     {
         id: 'sticker2', type: 'static', title: 'Sticker 2/4',
         caption: 'One of four, picked from team proposals and made print-ready.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Patrycja · art direction: me',
         x: 35, y: 83, w: 7, z: 5, ratio: 1, rot: 8,
         image: 'images/hotb/sticker_2.webp', flat: 'images/hotb/sticker_2.webp',
     },
     {
         id: 'sticker3', type: 'static', title: 'Sticker 3/4',
         caption: 'One of four, picked from team proposals and made print-ready.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Patrycja · art direction: me',
         x: 62, y: 76, w: 7, z: 5, ratio: 1, rot: -6,
         image: 'images/hotb/sticker_3.webp', flat: 'images/hotb/sticker_3.webp',
     },
     {
         id: 'sticker4', type: 'static', title: 'Sticker 4/4',
         caption: 'One of four, picked from team proposals and made print-ready.',
-        credit: 'design: [?] · art direction: me',
+        credit: 'design: Marzena · art direction: me',
         x: 72, y: 78, w: 12, z: 5, ratio: 1.83, rot: 10,
         image: 'images/hotb/sticker_4.webp', flat: 'images/hotb/sticker_4.webp',
     },

@@ -45,7 +45,9 @@
 .nav-bar--dark .nav-name::after, .nav-bar--dark .nav-link::after{ background: var(--dark-green); }
 
 @media (max-width: 640px){
-    .nav-bar{ font-size: 12px; letter-spacing: 0.02em; }
-    .nav-name{ display: none; }      /* na telefonie zostaje samo menu — imię jest w hero */
-    .nav-bar{ justify-content: center; }
+    .nav-bar{ font-size: 12px; letter-spacing: 0.02em; gap: 12px; padding-left: 20px; padding-right: 20px; }
+    .nav-links{ gap: 14px; }
+    /* na głównej imię jest w hero — zostaje samo menu, wyśrodkowane; na podstronach imię wraca (link do strony głównej) */
+    .nav-bar--home{ justify-content: center; }
+    .nav-bar--home .nav-name{ display: none; }
 }

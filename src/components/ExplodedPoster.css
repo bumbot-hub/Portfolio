@@ -75,7 +75,7 @@
 .xp__num{ justify-self: start; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--dark-green); border: 1.5px solid transparent; }
 .xp__item.is-active .xp__num{ background: var(--lime); color: var(--ink); border-color: var(--ink); }
 .xp__title{ display: block; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.xp__note{ display: block; margin-top: 2px; font-size: 15px; line-height: 1.55; }
+.xp__note{ display: block; margin-top: 2px; font-family: var(--font-text); font-size: 15px; line-height: 1.55; letter-spacing: -0.005em; }
 
 /* ---------- bez przyklejania (telefon, reduced motion): od razu widok rozłożony ---------- */
 .xp--static{ --sh: min(60svh, 560px); height: auto; padding-block: 0; }

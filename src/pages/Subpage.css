@@ -6,15 +6,14 @@
     display: flex; flex-direction: column; gap: 32px;
     max-width: 1200px; margin: 0 auto; box-sizing: content-box;
 }
-.page-title{ font-size: clamp(22px, 4vw, 48px); line-height: 1.3; font-weight: 400; margin: 0; }
+/* główny nagłówek podstrony: ten sam kropkowy Doto co w case studies (HotB, Neuro Randki) */
+.page .page-title{ font-family: 'Doto', monospace; font-size: clamp(30px, 6.6vw, 88px); line-height: 1.1; font-weight: 900; letter-spacing: 0; margin: 0; overflow-wrap: anywhere; }
 .page-lead{ font-size: 18px; line-height: 1.7; max-width: 65ch; margin: 0; }
 /* strzałka powrotu „<” — w lewym marginesie obok tytułu, przy scrollu zostaje na ekranie pod menu.
    .page-back-rail: szyna od górnej krawędzi treści do dołu strony; strzałka jest w niej sticky.
    --title-lh: wysokość linii tytułu danej podstrony (ustawiana niżej), żeby strzałka była na środku tytułu.
    Na wąskich ekranach (mały margines) strzałka stoi nad tytułem i nie jest sticky. */
-.page{ position: relative; --back-size: clamp(32px, 4vw, 48px); --title-lh: calc(clamp(22px, 4vw, 48px) * 1.3); }
-.page:has(.nr), .page:has(.hotb){ --title-lh: calc(clamp(30px, 6.6vw, 88px) * 1.1); }
-.page:has(.bp){ --title-lh: clamp(36px, 7vw, 96px); }
+.page{ position: relative; --back-size: clamp(32px, 4vw, 48px); --title-lh: calc(clamp(30px, 6.6vw, 88px) * 1.1); }   /* wszystkie podstrony mają ten sam nagłówek (Doto) */
 .page-back-rail{
     position: absolute; top: calc(48px + var(--nav-h)); bottom: 0;
     right: calc(100% - var(--pad) + clamp(12px, 1.6vw, 28px));
@@ -37,7 +36,53 @@
 .case-section{ display: flex; flex-direction: column; gap: 12px; max-width: 65ch; }
 .case-section-title{ font-size: 16px; font-weight: 400; margin: 0; color: var(--dark-green); }
 .case-section p{ margin: 0; font-size: 17px; line-height: 1.7; }
+.page-lead, .case-section p{ font-family: var(--font-text); letter-spacing: -0.005em; }
+
+/* ---------- About ---------- */
+.about-grid{
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    gap: 32px 56px; align-items: start;
+}
+.about-text{ display: flex; flex-direction: column; gap: 16px; }
+.about-photo .media{ aspect-ratio: 4/5; }
+.about-skills{ margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.about-skills > div{ display: grid; grid-template-columns: minmax(0, 32ch) 1fr; gap: 4px 24px; align-items: baseline; }
+.about-skills dt{ font-family: var(--font-text); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.about-skills dd{ margin: 0; font-size: 15px; color: var(--muted); }
+.about-link{
+    font-weight: 700;
+    text-decoration: underline; text-decoration-color: var(--lime);
+    text-decoration-thickness: 3px; text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+}
+.about-link:hover{ text-decoration-color: var(--ink); }
+@media (max-width: 860px){
+    .about-grid{ grid-template-columns: 1fr; }
+    .about-photo{ max-width: 280px; }
+}
+@media (max-width: 560px){
+    .about-skills > div{ grid-template-columns: 1fr; }
+}
 .case-next{ align-self: flex-end; padding: 14px 24px; font-weight: 700; margin-top: 32px; }
+
+/* koniec case'u: kontakt po lewej, „Next” po prawej */
+.case-end{
+    margin-top: 48px; padding-top: 32px;
+    border-top: 2px solid var(--ink);
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; flex-wrap: wrap;
+}
+.case-end .case-next{ margin-top: 0; }
+.case-end-contact{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.case-end-label{ margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dark-green); }
+.case-end-title{ margin: 0; font-family: var(--font-text); font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.case-end-email{
+    align-self: flex-start;
+    font-family: var(--font-text); font-size: clamp(17px, 1.6vw, 20px); font-weight: 500;
+    text-decoration: underline; text-decoration-color: var(--lime);
+    text-decoration-thickness: 3px; text-underline-offset: 5px;
+    overflow-wrap: anywhere;
+}
+.case-end-email:hover{ text-decoration-color: var(--ink); }
 
 /* ---------- Tło podstron case study ----------
    (Project.jsx owija podstronę w <div className="case-bg blueprint">; sama kratka: .blueprint w style.css) */

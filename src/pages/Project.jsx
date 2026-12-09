@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import MediaBlock from '../components/MediaBlock.jsx'
 import { projects } from '../data/projects.js'
+import { LINKS } from '../data/links.js'
 import NotFound from './NotFound.jsx'
 import './Subpage.css'
 
@@ -20,7 +21,7 @@ export default function Project() {
 
     useEffect(() => {
         if (project) document.title = `${project.heading} — Kamil Kula`
-        return () => { document.title = 'Kamil Kula — Product Designer' }
+        return () => { document.title = 'Kamil Kula — Product designer who codes' }
     }, [project])
 
     if (!project) return <NotFound />
@@ -52,11 +53,19 @@ export default function Project() {
                 </>
             )}
 
-            {next && next.slug !== slug && (
-                <Link to={`/projects/${next.slug}`} className="case-next btn-hard mono">
-                    Next: {next.heading} →
-                </Link>
-            )}
+            {/* koniec case'u: kontakt + następny projekt — strona nie kończy się ślepym zaułkiem */}
+            <footer className="case-end">
+                <div className="case-end-contact">
+                    <p className="case-end-label mono">Contact</p>
+                    <p className="case-end-title">Hiring, or have a project in mind?</p>
+                    {LINKS.email && <a href={`mailto:${LINKS.email}`} className="case-end-email">{LINKS.email}</a>}
+                </div>
+                {next && next.slug !== slug && (
+                    <Link to={`/projects/${next.slug}`} className="case-next btn-hard mono">
+                        Next: {next.heading} →
+                    </Link>
+                )}
+            </footer>
         </main>
     )
 

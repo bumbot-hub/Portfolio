@@ -43,6 +43,8 @@
 .hotb-section--stage{ gap: 20px; --stage-reserve: calc(var(--nav-h) + 120px); }
 
 .hotb-body p, .hotb-card p, .hotb-log li, .hotb-list li{ font-size: 17px; line-height: 1.7; }
+/* tekst do czytania: proporcjonalny krój (log procesu zostaje w mono — to „terminal”) */
+.hotb-lead, .hotb-body p, .hotb-card p, .hotb-list li{ font-family: var(--font-text); letter-spacing: -0.005em; }
 
 /* challenge cards */
 .hotb-cards{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }

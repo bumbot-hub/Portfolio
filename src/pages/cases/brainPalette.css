@@ -1,38 +1,16 @@
 /* =========================================================
    Podstrona: Brain Palette (BrainPalette.jsx)
    Klasy z prefiksem bp- — nie gryzą się z innymi projektami.
-   Nawiązuje do projektu: achromatyczny UI w ciepłych szarościach, Space Grotesk + Space Mono.
-   Jedyny kolor na stronie to fala (BrainPaletteWave.jsx) — kolor „z eksperymentu”.
+   Rama strony (tło z kratką, Doto, mono, twarde ramki i cienie, limonka) jest wspólna z HotB i Neuro Randki.
+   Achromatyczny charakter projektu zostaje w treści: szare próbki, warianty UI i fala — jedyny kolor „z eksperymentu”.
    ========================================================= */
 
-/* tło całej podstrony (kratka z Project.jsx) w ciepłej szarości zamiast bieli */
-.case-bg:has(.bp){
-    background-color: #EFECE6;
-    --grid-minor-c: rgba(60, 55, 45, 0.06);
-    --grid-major-c: rgba(60, 55, 45, 0.13);
-    --ink: #26241F; --muted: #7A746A; --dark-green: #57524A;
-    --lime: #F7F5F1; --green: #26241F;
-}
-/* strzałka powrotu: „limonka” jest tu prawie biała, więc strzałka w kolorze tekstu */
-.case-bg:has(.bp) .page-back{ color: var(--ink); }
-
 .bp{
-    /* paleta podstrony — nadpisuje kolory globalne, więc wspólne komponenty
-       (MediaBlock, BeforeAfter, AnnotatedShot, DirectionCard, tagi, fokus) też stają się achromatyczne */
-    --ink: #26241F; --muted: #7A746A;
-    --lime: #F7F5F1; --green: #26241F; --mint: #D8D3CA;
-    --dark-green: #57524A; --darker-green: #26241F;
-    --off-white: #F7F5F1; --card-bg: #E4E0D8;
-    --bp-surface: #F7F5F1;
+    --bp-surface: var(--off-white);
     --bp-gap: clamp(48px, 5.5vw, 80px);
     display: flex; flex-direction: column; gap: var(--bp-gap);
-    font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.01em;
 }
-.bp .mono{ font-family: 'Space Mono', 'IBM Plex Mono', monospace; letter-spacing: 0; }
 .bp p{ margin: 0; }
-.bp .ba__knob{ background: var(--bp-surface); }
-.bp .ba__label.is-active{ background: var(--bp-surface); color: var(--ink); outline: 2px solid var(--ink); }
-.bp .ashot{ --ashot-accent: var(--bp-surface); }
 
 .bp-ph{
     display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
@@ -42,16 +20,18 @@
 /* ---------- hero + fala ---------- */
 .bp-hero{ position: relative; padding-bottom: clamp(120px, 14vw, 180px); }
 .bp-hero-inner{ position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
-.bp-title{ margin: 0; font-size: clamp(36px, 7vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -0.04em; overflow-wrap: anywhere; }
-.bp-lead{ font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6; max-width: 60ch; }
+.bp .bp-title{ margin: 0; font-family: 'Doto', monospace; font-size: clamp(30px, 6.6vw, 88px); line-height: 1.1; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+.bp-title::after{ content: '_'; animation: bp-blink 1s steps(1) infinite; }
+@keyframes bp-blink{ 50%{ opacity: 0; } }
+.bp-lead{ font-size: clamp(18px, 1.8vw, 22px); line-height: 1.6; }
 .bp-meta{
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 8px 0 0; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--bp-surface);
+    margin: 8px 0 0; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--bp-surface);
 }
 .bp-meta > div{ padding: 16px 18px; border-left: 2px solid var(--ink); }
 .bp-meta > div:first-child{ border-left: none; }
-.bp-meta dt{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-.bp-meta dd{ margin: 0; font-size: 14px; font-weight: 700; }
+.bp-meta dt{ font-size: 12px; font-weight: 700; color: var(--dark-green); margin-bottom: 6px; }
+.bp-meta dd{ margin: 0; font-size: 15px; font-weight: 700; }
 
 .bp-wave{ --bp-wave: #B9B3A8; position: relative; height: 100%; overflow: hidden; }
 .bp-wave svg{
@@ -71,17 +51,19 @@
 
 /* ---------- sekcje ---------- */
 .bp-section{ display: flex; flex-direction: column; gap: 24px; }
-.bp .bp-kicker{ margin-bottom: -12px; color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
-.bp-question{ margin: 0; font-size: clamp(22px, 2.8vw, 36px); line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; }
-.bp-sub{ margin: 16px 0 0; font-size: 20px; }
-.bp-body{ display: flex; flex-direction: column; gap: 14px; max-width: 70ch; }
+.bp .bp-kicker{ margin-bottom: -12px; color: var(--darker-green); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.bp-question{ margin: 0; font-size: clamp(22px, 2.8vw, 36px); line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; }
+.bp .bp-sub{ margin: 16px 0 -8px; font-size: 14px; font-weight: 700; color: var(--dark-green); }
+.bp-body{ display: flex; flex-direction: column; gap: 14px; }
 .bp-body p, .bp-list li, .bp-constraints li{ font-size: 17px; line-height: 1.7; }
+/* tekst do czytania: proporcjonalny krój, jak w pozostałych case'ach */
+.bp-lead, .bp-body p, .bp-list li, .bp-constraints li, .bp-pull p{ font-family: var(--font-text); letter-spacing: -0.005em; }
 
 .bp-old-logo{ max-width: 320px; }
 
 /* moodboard: mała siatka */
 .bp-mood{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.bp-mood li{ aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--card-bg); }
+.bp-mood li{ aspect-ratio: 1; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); overflow: hidden; background: var(--card-bg); }
 .bp-mood img{ width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* pull-quote: decyzja o achromatycznym UI */
@@ -91,42 +73,40 @@
 /* próbki ciepłych szarości */
 .bp-swatches{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .bp-swatch{ display: flex; flex-direction: column; gap: 6px; }
-.bp-swatch-chip{ aspect-ratio: 4/3; border: 2px solid var(--ink); border-radius: 8px; }
+.bp-swatch-chip{ aspect-ratio: 4/3; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin-bottom: 6px; }
 .bp-swatch-name{ font-size: 13px; font-weight: 700; }
 .bp-swatch-hex{ font-size: 12px; color: var(--muted); }
 
 .bp-rejected{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.bp .dcard{ border-width: 2px; border-radius: 10px; overflow: hidden; }
-.bp .dcard__img{ border-bottom-width: 2px; }
 
 /* logo przed / po */
-.bp-ba{ aspect-ratio: 16/9; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.bp-ba{ aspect-ratio: 16/9; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
 
 /* ---------- 05 UI: przełącznik wariantów ---------- */
-.bp-switch{ display: inline-flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 999px; padding: 3px; background: var(--bp-surface); }
+.bp-switch{ display: inline-flex; align-self: flex-start; gap: 10px; }
 .bp-switch button{
-    font: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 999px;
-    background: transparent; color: var(--ink); cursor: pointer; transition: background 0.2s, color 0.2s;
+    font: inherit; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 6px 12px;
+    background: var(--off-white); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.bp-switch button.is-active{ background: var(--ink); color: var(--bp-surface); }
+.bp-switch button:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.bp-switch button:active{ transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.bp-switch button.is-active{ background: var(--lime); }
 
 .bp-variants{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .bp-variant{ margin: 0; display: flex; flex-direction: column; gap: 10px; opacity: 0.45; transition: opacity 0.3s, transform 0.3s; }
 .bp-variant.is-active{ opacity: 1; transform: translateY(-4px); }
 .bp-variant-img{ width: 100%; height: 100%; object-fit: cover; display: block; }
-/* ramka okna (ScreenFrame) w stylu podstrony: cieńsza linia, miękki cień zamiast twardego */
-.bp .screen{ border-width: 2px; box-shadow: 0 10px 30px rgba(38, 36, 31, 0.12); }
-.bp .screen__bar{ border-bottom-width: 1.5px; }
 .bp-variant figcaption{ font-size: 13px; font-weight: 700; }
 
 /* demo fali: klik losuje nowy kolor */
 .bp-demo{
     position: relative; display: block; width: 100%; height: clamp(160px, 20vw, 240px); padding: 0;
-    border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--bp-surface); cursor: pointer;
+    border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden; background: var(--bp-surface); cursor: pointer;
 }
 .bp-demo .bp-wave{ position: absolute; inset: 40% 0 0; height: auto; }
 .bp-demo-label{
-    position: absolute; top: 12px; left: 14px; padding: 2px 8px; border-radius: 4px;
+    position: absolute; top: 12px; left: 14px; padding: 2px 8px;
     font-size: 12px; font-weight: 700; color: var(--ink); background: var(--bp-surface);
 }
 
@@ -134,9 +114,9 @@
 .bp-constraints{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .bp-constraints li{
     display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline;
-    padding: 18px 20px; border: 2px solid var(--ink); border-radius: 10px; background: var(--bp-surface);
+    padding: 18px 20px; border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--bp-surface);
 }
-.bp-c-key{ font-size: 13px; font-weight: 700; color: var(--muted); }
+.bp-c-key{ font-size: 13px; font-weight: 700; color: var(--dark-green); }
 
 .bp-list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .bp-list li{ display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; align-items: baseline; }

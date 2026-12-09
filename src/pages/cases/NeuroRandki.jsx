@@ -48,10 +48,10 @@ const inspo = [
 // Kolory z nowego UI. preview = przybliżenie ze screena; wpisz dokładny hex z Figmy.
 const colors = [
     { name: 'Hot pink', preview: '#FF4FC8', hex: '#FF4FC8'  },
-    { name: 'Plum', preview: '#2A0E24', hex: null },
-    { name: 'Orange', preview: '#FF9B1A', hex: null },
-    { name: 'Blush', preview: '#FFC2CC', hex: null },
-    { name: 'White', preview: '#FFFFFF', hex: null },
+    { name: 'Plum', preview: '#2A0E24', hex: '#2A0E24' },
+    { name: 'Orange', preview: '#FF9B1A', hex: '#FF9B1A' },
+    { name: 'Blush', preview: '#FFC2CC', hex: '#FFC2CC' },
+    { name: 'White', preview: '#FFFFFF', hex: '#FFFFFF' },
 ]
 
 // Kroje. font = styl, którym nazwa kroju jest wyświetlona w tabelce (Oxanium i Share Tech Mono ładowane wyżej; Planet Kosmos nie ma w @fontsource → font strony). sample = jak wygląda (podgląd tekstem) — jeśli fontu nie ma na stronie, wstaw img z próbką.
@@ -74,9 +74,9 @@ const assets = [
 
 // „04 Redesign” — kluczowe ekrany: stary vs nowy + decyzje projektowe.
 const screens = [
-    { name: 'Homepage', alt: 'Screen 1', before: imgSrc + '/old_homepage.png', after: imgSrc + '/new_homepage.png', decisions: ['[DECISION 1]', '[DECISION 2]', '[DECISION 3]'] },
-    { name: 'Counter', alt: 'Screen 2', before: imgSrc + '/old_counting.png', after: imgSrc + '/new_counting.png', decisions: ['[DECISION 1]', '[DECISION 2]'] },
-    { name: 'Scores', alt: 'Screen 3', before: imgSrc + '/old_score.png', after: imgSrc + '/new_score.png', decisions: ['[DECISION 1]', '[DECISION 2]'] },
+    { name: 'Homepage', alt: 'Screen 1', before: imgSrc + '/old_homepage.png', after: imgSrc + '/new_homepage.png', decisions: ['A real logo replaces the small “NEURO-RANDKI” label, so the game has a name you remember.', 'The start button became a big heart sticker: the one thing a passer-by can’t miss.', 'Each player gets a framed card, so the form reads as two sides of a match.'] },
+    { name: 'Counter', alt: 'Screen 2', before: imgSrc + '/old_counting.png', after: imgSrc + '/new_counting.png', decisions: ['The countdown digit is set in the logo’s italic display style, so even a loading screen stays on brand.', 'Instructions moved to mono and dropped the orange, so they read as a calm system message.'] },
+    { name: 'Scores', alt: 'Screen 3', before: imgSrc + '/old_score.png', after: imgSrc + '/new_score.png', decisions: ['The score is the hero of the screen: a big display number framed by hearts.', 'Replay moved to orange, so the next action stands apart from the pink content.'] },
 ]
 
 // 04: jeden ekran naraz — przełączasz zakładkami nad zrzutem (na klawiaturze też ← →, gdy fokus jest na zakładkach)
@@ -134,7 +134,7 @@ export default function NeuroRandki() {
                 <dl className="nr-meta mono">
                     <div><dt>role_</dt><dd>UI Redesign · Logo</dd></div>
                     <div><dt>client_</dt><dd>KN Neuron, neuro randki team</dd></div>
-                    <div><dt>timeline_</dt><dd>May 2026 - Jun 2026</dd></div>
+                    <div><dt>timeline_</dt><dd>May 2026 – Jun 2026</dd></div>
                     <div><dt>tools_</dt><dd>Figma</dd></div>
                 </dl>
                 <div className="feat-tags">

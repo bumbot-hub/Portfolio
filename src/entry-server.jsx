@@ -11,8 +11,8 @@ import { projects } from './data/projects.js'
 const BASE = import.meta.env.BASE_URL                       // np. '/' albo '/Portfolio/'
 const SITE = `${__SITE_ORIGIN__}${BASE}`                    // pełny adres strony, np. https://…/Portfolio/
 
-const DEFAULT_TITLE = 'Kamil Kula — Product Designer'
-const DEFAULT_DESC = 'Kamil Kula — product designer from Wrocław. UI/UX, brand identity and art direction. Selected projects and logofolio.'
+const DEFAULT_TITLE = 'Kamil Kula — Product designer who codes'
+const DEFAULT_DESC = 'Kamil Kula, product designer who codes, based in Wrocław. UI/UX, brand identity and frontend (React). Selected projects and logofolio.'
 
 // Trasy do wygenerowania + tytuł i opis każdej (title zgodny z document.title w Project.jsx).
 export const routes = [

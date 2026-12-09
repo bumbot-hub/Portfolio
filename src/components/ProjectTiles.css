@@ -47,6 +47,7 @@
 
 .projects-head{ display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .projects-title{ margin: 0; font-size: clamp(36px, 4.4vw, 60px); line-height: 1; }
+.projects-title-j{ margin-left: -0.16em; }
 .projects-up{
     all: unset; cursor: pointer;
     font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
@@ -104,6 +105,21 @@
 .tone-mint  { background: var(--mint);         color: var(--dark-green); }
 .tone-paper { background: var(--paper);        color: var(--muted); }
 
+/* kolaż z gotowych grafik (prototyp KV) — elementy lekko się rozsuwają przy najechaniu */
+.tile-collage{ position: absolute; inset: 0; isolation: isolate; background-size: cover; background-position: center; image-rendering: pixelated; }
+.tile-layer{
+    position: absolute; display: block; height: auto; image-rendering: auto;
+    transform: rotate(var(--r));
+    transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.35));
+}
+.tile-layer.is-crop{ overflow: hidden; }
+.tile-layer.is-crop img{ position: absolute; max-width: none; height: auto; display: block; }
+.tile-layer.is-framed{ border: 2.5px solid var(--ink); filter: none; box-shadow: 6px 6px 0 var(--ink); }
+.tile:hover .tile-layer, .tile:focus-visible .tile-layer{ transform: translate(var(--hx), var(--hy)) rotate(var(--hr)); }
+@media (prefers-reduced-motion: reduce){ .tile-layer{ transition: none; } }
+.tile:has(.tile-collage) .tile-meta{ background: linear-gradient(transparent, rgba(0,0,0,0.6)); color: #FFFFFF; }
+
 /* wideo / GIF wypełnia kafel */
 .tile-media{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -129,6 +145,15 @@
 .tile-title{ font-size: 18px; }
 .tile--big .tile-title{ font-size: clamp(26px, 2.6vw, 36px); }
 .tile--wide .tile-title{ font-size: 24px; }
+/* dyscyplina nad tytułem i jedno zdanie pod nim — co to za projekt, zanim ktoś kliknie */
+.tile-tags{ display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+.tile-line{ display: block; margin-top: 8px; max-width: 38ch; font-family: var(--font-text); font-size: 14px; line-height: 1.4; letter-spacing: -0.005em; }
+
+/* ---------- Kafel kontaktowy na końcu galerii (pełna wysokość) ---------- */
+.tile--end{ grid-row: 1 / -1; background: var(--dark-green); color: var(--off-white); }
+.tile--end .tile-tags{ color: var(--mint); }
+.tile--end .tile-title{ color: var(--lime); font-size: clamp(26px, 2.6vw, 36px); }
+.tile--end .tile-line{ font-weight: 700; text-decoration: underline; text-decoration-color: var(--lime); text-underline-offset: 4px; }
 /* tytuł czytelny na wideo */
 .tile:has(.tile-media) .tile-meta{ background: linear-gradient(transparent, rgba(0,0,0,0.55)); color: #FFFFFF; }
 
@@ -149,18 +174,32 @@
 
 /* ---------- Tooltip przy kursorze ---------- */
 .tile-tip{
+    --tx: 18px; --ty: 18px;
     position: fixed; z-index: 1000;
     pointer-events: none;
-    transform: translate(18px, 18px);
+    transform: translate(var(--tx), var(--ty));
     display: flex; flex-direction: column; gap: 6px;
-    padding: 10px 14px;
+    max-width: 320px;
+    padding: 12px 16px 14px;
     background: var(--lime);
     color: var(--ink);
     border: 2px solid var(--ink);
     box-shadow: 5px 5px 0 var(--ink);
 }
-.tile-tip-name{ font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dark-green); }
-.tile-tip-cta{ font-size: 20px; line-height: 1; }
+.tile-tip.is-left{ --tx: calc(-100% - 18px); }
+.tile-tip.is-up{ --ty: calc(-100% - 18px); }
+.tile-tip-tags{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dark-green); }
+.tile-tip-name{ font-size: 26px; line-height: 1.05; }
+.tile-tip-line{ font-family: var(--font-text); font-size: 15px; line-height: 1.4; letter-spacing: -0.005em; }
+.tile-tip-cta{ margin-top: 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+
+/* Z kursorem kafel to sam obraz — nazwa, dyscyplina i opis są w tooltipie.
+   Na dotyku (brak hovera) opis zostaje na kaflu; przy nawigacji klawiaturą wraca na fokus.
+   opacity, nie display: none — czytnik ekranu dalej odczytuje nazwę linku. Kafel kontaktowy zostaje z tekstem. */
+@media (hover: hover){
+    .tile:not(.tile--end) .tile-meta{ opacity: 0; transition: opacity 0.2s, padding 0.2s ease; }
+    .tile:not(.tile--end):focus-visible .tile-meta{ opacity: 1; }
+}
 @media (hover: none){ .tile-tip{ display: none; } }
 
 /* ---------- Telefon ---------- */
@@ -172,6 +211,10 @@
         grid-template-rows: repeat(4, var(--row));
         grid-auto-columns: min(var(--row), calc((100cqw - 16px - var(--gap)) / 2));
     }
+    /* niskie kafle: sam tytuł — dyscyplina i zdanie tylko na dużych, żeby nie zasłaniać grafiki */
+    .tile:not(.tile--big):not(.tile--end) :is(.tile-tags, .tile-line){ display: none; }
+    .tile--end{ grid-column: span 2; }
+    .tile--end .tile-title{ font-size: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce){

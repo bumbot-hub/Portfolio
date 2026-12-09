@@ -39,6 +39,7 @@
     font-size: 16px; line-height: 1.6; transition: border-color 0.15s, background 0.15s;
 }
 .ashot__note.is-active{ border-color: var(--ink); background: var(--card-bg); }
+.ashot__note, .ashot__pop{ font-family: var(--font-text); letter-spacing: -0.005em; }
 .ashot__num{
     display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
     font-size: 12px; font-weight: 700; background: var(--ink); color: var(--off-white);

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { scramble } from '../lib/scramble.js'
 import './Hero.css'
 
-// Role pokazane jako tagi pod imieniem — dopisz/usuń dowolnie.
-const roles = ['Software Engineer', 'Product Designer', 'Art Director']
+// Pozycjonowanie: jedno zdanie (kim jestem) + umiejętności jako tagi (nie tytuły stanowisk).
+const skills = ['UI/UX', 'Brand identity', 'Frontend']
 
 export default function Hero() {
     const titleRef = useRef(null)
@@ -26,9 +26,14 @@ export default function Hero() {
                 </h1>
                 <div className="hero-bottom">
                     <div className="hero-info">
-                        <ul className="hero-roles" aria-label="Roles">
-                            {roles.map((r) => <li key={r} className="tag-hard mono">{r}</li>)}
+                        <p className="hero-tagline">
+                            <b>Product designer who codes.</b> I design interfaces and brand identities,
+                            then build them in React.
+                        </p>
+                        <ul className="hero-roles" aria-label="Skills">
+                            {skills.map((s) => <li key={s} className="tag-hard mono">{s}</li>)}
                         </ul>
+                        <p className="hero-where mono">Wrocław · open to internships &amp; freelance</p>
                     </div>
                 </div>
             </div>

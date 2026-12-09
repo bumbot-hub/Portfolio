@@ -89,7 +89,7 @@ export default function Hotb26() {
             {/* ---------- 02 Challenge ---------- */}
             <section className="hotb-section">
                 <p className="hotb-kicker mono" data-anim="fade">02 · Challenge</p>
-                <h2 className="hotb-question" data-anim="fade">How do you keep five designers on one brand - and still hit every deadline?</h2>
+                <h2 className="hotb-question" data-anim="fade">How do you keep five designers on one brand – and still hit every deadline?</h2>
                 <div className="hotb-cards" data-anim="cascade">
                     {challenges.map((c) => (
                         <div key={c.key} className="hotb-card">

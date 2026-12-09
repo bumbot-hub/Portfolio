@@ -16,6 +16,8 @@
   --ink: #14150F;
   --muted: #5F604F;
   --card-bg: #F4F4EF;
+  /* tekst do czytania (akapity, listy, podpisy) — proporcjonalny; mono zostaje na etykietach, meta, tagach i nagłówkach */
+  --font-text: 'Space Grotesk', sans-serif;
 }
 @media (max-width: 640px){
   :root{ --nav-h: 56px; }

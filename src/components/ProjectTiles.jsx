@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { LINKS } from '../data/links.js'
 import './ProjectTiles.css'
 
 const BASE = import.meta.env.BASE_URL
@@ -19,17 +20,62 @@ function TileMedia({ src, label }) {
     return <img className="tile-media" src={url} alt="" loading="lazy" draggable="false" />
 }
 
+// Kolaż na kaflu: kilka gotowych grafik ułożonych w kodzie (prototyp KV, dopóki nie ma właściwego).
+// x, y, w — % kafla; rot — obrót; hx, hy, hr — o ile element odjeżdża po najechaniu (kafel się „rozsypuje”).
+// crop — wycinek obrazka w pikselach { x, y, w, h, iw, ih } (iw, ih = pełny rozmiar pliku); frame — twarda ramka i cień.
+function TileCollage({ collage }) {
+    return (
+        <span className="tile-collage" aria-hidden="true"
+              style={collage.bg ? { backgroundImage: `url(${BASE}${collage.bg})` } : undefined}>
+            {collage.layers.map((l, i) => {
+                const style = {
+                    left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, zIndex: l.z ?? i,
+                    '--r': `${l.rot ?? 0}deg`, '--hx': `${l.hx ?? 0}%`, '--hy': `${l.hy ?? 0}%`, '--hr': `${l.hr ?? l.rot ?? 0}deg`,
+                }
+                const cls = `tile-layer${l.frame ? ' is-framed' : ''}`
+                if (!l.crop) return <img key={i} className={cls} style={style} src={`${BASE}${l.src}`} alt="" loading="lazy" draggable="false" />
+                const c = l.crop
+                return (
+                    <span key={i} className={`${cls} is-crop`} style={{ ...style, aspectRatio: `${c.w} / ${c.h}` }}>
+                        <img src={`${BASE}${l.src}`} alt="" loading="lazy" draggable="false"
+                             style={{ width: `${(c.iw / c.w) * 100}%`, left: `${(-c.x / c.w) * 100}%`, top: `${(-c.y / c.h) * 100}%` }} />
+                    </span>
+                )
+            })}
+        </span>
+    )
+}
+
 function ProjectTile({ project }) {
     return (
         <Link
             to={`/projects/${project.slug}`}
             className={`tile tile--${project.tile} tone-${project.tone}`}
             data-name={project.heading}
+            data-tags={project.tags?.join(' · ')}
+            data-line={project.tileLine}
             draggable="false"
         >
-            <TileMedia src={project.media} label={project.imageLabel || project.heading} />
+            {project.media || !project.collage
+                ? <TileMedia src={project.media} label={project.imageLabel || project.heading} />
+                : <TileCollage collage={project.collage} />}
             <span className="tile-meta">
+                {project.tags?.length > 0 && <span className="tile-tags mono">{project.tags.join(' · ')}</span>}
                 <span className="tile-title h-display">{project.tileTitle || project.heading}</span>
+                {project.tileLine && <span className="tile-line">{project.tileLine}</span>}
+            </span>
+        </Link>
+    )
+}
+
+// Ostatni kafel galerii: zaproszenie do kontaktu, żeby galeria nie kończyła się ślepym zaułkiem.
+function ContactTile() {
+    return (
+        <Link to="/contact" className="tile tile--end" data-name="Contact" data-cta="SAY HI →" draggable="false">
+            <span className="tile-meta">
+                <span className="tile-tags mono">Open to internships & freelance</span>
+                <span className="tile-title h-display">{"Let's work\ntogether →"}</span>
+                {LINKS.email && <span className="tile-line">{LINKS.email}</span>}
             </span>
         </Link>
     )
@@ -154,14 +200,16 @@ export default function ProjectTiles({ projects, logos = [], order = [], onUp, r
     const onMove = (e) => {
         const tile = e.target.closest('.tile')
         if (!tile) return setTip(null)
-        setTip({ x: e.clientX, y: e.clientY, name: tile.dataset.name, soon: tile.dataset.soon === 'true' })
+        const { name, tags, line, cta, soon } = tile.dataset
+        setTip({ x: e.clientX, y: e.clientY, name, tags, line, cta, soon: soon === 'true' })
     }
 
     return (
         <div className="projects side-pad">
             <div className="projects-main">
                 <header className="projects-head">
-                    <h2 className="projects-title h-display">/projects/</h2>
+                    {/* ręczny kerning: „j” w Doto stoi przy prawej krawędzi komórki, bez tego czyta się „/pro jects/” */}
+                    <h2 className="projects-title h-display">/pro<span className="projects-title-j">j</span>ects/</h2>
                     {onUp && <button type="button" className="projects-up mono" onClick={onUp}>↑ intro</button>}
                 </header>
 
@@ -172,6 +220,7 @@ export default function ProjectTiles({ projects, logos = [], order = [], onUp, r
                             ? <LogofolioTile key={it.key} logos={logos} />
                             : <ProjectTile key={it.key} project={it.data} />
                         )}
+                        <ContactTile />
                     </div>
                 </div>
 
@@ -182,9 +231,13 @@ export default function ProjectTiles({ projects, logos = [], order = [], onUp, r
 
             {/* portal: .home-track ma transform, więc position: fixed w środku liczyłby się od niego, a nie od ekranu */}
             {tip && createPortal(
-                <div className="tile-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
-                    <span className="tile-tip-name">{tip.name}</span>
-                    <span className="tile-tip-cta h-display">{tip.soon ? 'SOON' : 'SEE MORE →'}</span>
+                // przy prawej / dolnej krawędzi ekranu tooltip przeskakuje na drugą stronę kursora
+                <div className={`tile-tip${tip.x > window.innerWidth - 360 ? ' is-left' : ''}${tip.y > window.innerHeight - 220 ? ' is-up' : ''}`}
+                     style={{ left: tip.x, top: tip.y }} aria-hidden="true">
+                    {tip.tags && <span className="tile-tip-tags">{tip.tags}</span>}
+                    <span className="tile-tip-name h-display">{tip.name}</span>
+                    {tip.line && <span className="tile-tip-line">{tip.line}</span>}
+                    <span className="tile-tip-cta mono">{tip.cta ?? (tip.soon ? 'SOON' : 'SEE MORE →')}</span>
                 </div>,
                 document.body
             )}
