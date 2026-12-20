@@ -36,18 +36,6 @@ button {
   white-space: nowrap;
 }
 
-/* Znak (dwa łuki) */
-.mark path {
-  fill: none;
-  stroke-width: 5;
-}
-.mark .arc1 {
-  stroke: currentColor;
-}
-.mark .arc2 {
-  stroke: var(--accent);
-}
-
 /* ===== Siatka WebGL ===== */
 #gl {
   position: fixed;
@@ -75,17 +63,26 @@ header {
 }
 .bar {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  justify-content: center;
   padding: 12px max(16px, 3vw) 6px;
 }
+/* Imię z rolą w lewym dolnym rogu: pojawia się z opóźnieniem, kiedy znika duże imię z hero */
 .id {
-  flex: 1;
   display: flex;
+  transition:
+    opacity var(--dur-base) var(--ease-out) 0.35s,
+    visibility 0s 0.35s;
+}
+/* Na ekranie startowym imię jest duże w hero, więc tutaj go nie ma (chowa się od razu) */
+body.hero .id {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-fast),
+    visibility 0s var(--dur-fast);
 }
 #home {
   display: flex;
-  gap: 12px;
   align-items: center;
   text-align: left;
   min-height: 44px;
@@ -93,11 +90,6 @@ header {
 }
 #home span {
   display: block;
-}
-#home .mark {
-  width: 36px;
-  height: 36px;
-  flex: none;
 }
 .nm {
   display: block;
@@ -112,6 +104,7 @@ header {
   font-size: var(--fs-sm);
   white-space: nowrap;
 }
+/* Menu: zawsze na środku u góry, nad środkową kreską linijki */
 nav {
   display: flex;
   gap: 6px;
@@ -196,37 +189,65 @@ nav {
   right: 0;
   border-width: 0 1px 1px 0;
 }
-.cross {
+/* ===== Kursor: krzyżyk zamiast strzałki (tylko przy myszy) ===== */
+#cursor {
+  display: none;
   position: fixed;
-  z-index: 1;
-  left: 50%;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  margin: -10px 0 0 -10px;
+  z-index: 100;
+  left: 0;
+  top: 0;
   pointer-events: none;
-  opacity: 0.55;
 }
-.cross::before,
-.cross::after {
+/* krzyżyk 24 px z kresek 2 px w kolorze akcentu; ciemny obrys, żeby odcinał się też od jasnych kafli */
+#cursor i {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)) drop-shadow(0 0 3px rgb(0 0 0 / 0.45));
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast);
+}
+#cursor i::before,
+#cursor i::after {
   content: '';
   position: absolute;
-  background: var(--ink);
+  background: var(--accent);
 }
-.cross::before {
-  left: 9.5px;
+#cursor i::before {
+  left: 11px;
   top: 0;
-  width: 1px;
-  height: 20px;
+  width: 2px;
+  height: 24px;
 }
-.cross::after {
-  top: 9.5px;
+#cursor i::after {
+  top: 11px;
   left: 0;
-  height: 1px;
-  width: 20px;
+  height: 2px;
+  width: 24px;
+}
+#cursor.hot i {
+  transform: scale(1.4);
+}
+#cursor.down i {
+  transform: scale(0.7);
+}
+#cursor.off i {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  #cursor {
+    display: block;
+  }
+  html,
+  html * {
+    cursor: none !important;
+  }
 }
 
-/* ===== Stopka: odczyt projektu w kadrze ===== */
+/* ===== Stopka: imię po lewej, odczyt projektu w kadrze po prawej ===== */
 footer {
   position: fixed;
   z-index: 3;
@@ -242,6 +263,7 @@ footer {
   margin: 0;
 }
 .rd {
+  text-align: right;
   transition: opacity 0.4s;
 }
 .rd .k {
@@ -472,15 +494,10 @@ footer {
   opacity: 0;
   pointer-events: none;
 }
-#boot .mark {
-  width: 64px;
-  height: 64px;
-  animation: spin 1.1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+/* inicjały na ekranie ładowania */
+#boot .bm {
+  font: 600 56px / 1 var(--font-sans);
+  letter-spacing: -0.04em;
 }
 
 /* ===== Hero ASCII ===== */
@@ -601,18 +618,12 @@ body.hero #hint {
     gap: 2px;
   }
 }
-@media (max-width: 420px) {
-  .nm {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  #boot .mark {
-    animation: none;
-  }
+  .id,
   #panel,
   #hint,
-  #boot {
+  #boot,
+  #cursor i {
     transition: none;
   }
 }

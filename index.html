@@ -27,20 +27,10 @@
     </section>
 
     <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="cross" aria-hidden="true"></div>
 
     <header>
+      <h1 class="sr">Kamil Kula, brand identity designer portfolio</h1>
       <div class="bar">
-        <div class="id">
-          <button id="home" aria-label="Home">
-            <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-              <path class="arc1" d="M17 5a15 15 0 0 0 0 30" />
-              <path class="arc2" d="M23 11a9 9 0 0 1 0 18" />
-            </svg>
-            <span><b class="nm">Kamil Kula</b><small>Brand identity &amp; graphic design</small></span>
-          </button>
-          <h1 class="sr">Kamil Kula, brand identity designer portfolio</h1>
-        </div>
         <nav aria-label="Menu">
           <button class="hb" id="ni"><span class="lb">Index</span><span class="n"></span></button>
           <!-- About i Contact na razie wyłączone (disabled): widać je w menu, ale nie da się ich kliknąć -->
@@ -55,6 +45,13 @@
     <div id="tag" aria-hidden="true"><b></b><span></span></div>
 
     <footer>
+      <!-- imię i rola (klik = powrót na ekran startowy); widać je tylko w siatce, bo na starcie imię jest duże w hero -->
+      <div class="id">
+        <button id="home" aria-label="Home">
+          <span><b class="nm">Kamil Kula</b><small>Brand identity &amp; graphic design</small></span>
+        </button>
+      </div>
+      <!-- odczyt: projekt na środku kadru -->
       <div class="rd" aria-live="polite">
         <p class="k">In frame <b id="fi"></b></p>
         <p class="fn" id="fn"></p>
@@ -71,12 +68,12 @@
     </section>
 
     <div id="boot">
-      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-        <path class="arc1" d="M17 5a15 15 0 0 0 0 30" />
-        <path class="arc2" d="M23 11a9 9 0 0 1 0 18" />
-      </svg>
+      <div class="bm" aria-hidden="true">KK</div>
       <div class="mono" id="bp">Calibrating lens 0%</div>
     </div>
+
+    <!-- Kursor myszy (krzyżyk) -->
+    <div id="cursor" class="off" aria-hidden="true"><i></i></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

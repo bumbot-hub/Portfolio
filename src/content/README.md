@@ -30,7 +30,7 @@ Foldery `pasmo`, `szum`, `now`… pochodzą z prototypu. Nie mają okładek, wi�
 
 ## Zdjęcie w hero
 
-Wrzuć `hero.jpg` (albo `.png` / `.webp`) do tego folderu (`src/content/`). Ekran startowy zamieni je w ASCII. Bez tego pliku rysuje się chromowany znak.
+Wrzuć `hero.jpg` (albo `.png` / `.webp`) do tego folderu (`src/content/`). Ekran startowy zamieni je w ASCII. Bez tego pliku rysuje się neutralny gradient.
 
 ## Teksty
 

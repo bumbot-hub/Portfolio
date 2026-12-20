@@ -5,7 +5,7 @@ import { reducedMotion as red } from '../lib/motion'
 import { rgb01, token } from '../lib/tokens'
 import { TILE, type Atlas } from './atlas'
 import { createRenderer } from './lens'
-import { cellAt, nearest, pick, pickMultipliers, type Camera, type Cell, type Layout } from './math'
+import { blockSize, bounds, cellOfProject, closest, pick, type Camera, type Cell, type Layout } from './math'
 
 export interface GridEvents {
   open(i: number): void // kliknięto kafel: pokaż panel projektu
@@ -34,16 +34,27 @@ export interface Grid {
 const BASE_LENS = 0.8 // siła soczewki w spoczynku
 const START = { z: 0.5, k: 2.6 } // kamera pod hero: oddalona i mocno wygięta
 
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+
 export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, projects: Project[], atlas: Atlas, on: GridEvents): Grid {
   const n = projects.length
-  const layout: Layout = { cw: 300, ch: 380, gp: 18, n, mul: pickMultipliers(n) }
+  const [cols, rows] = blockSize(n)
+  const layout: Layout = { cw: 300, ch: 380, gp: 18, n, cols, rows }
+  let edge = bounds(layout) // dokąd może dojechać środek kadru (przeliczane przy zmianie rozmiaru)
   const cam: Camera = red ? { ox: 0, oy: 0, z: 1, k: BASE_LENS } : { ox: 0, oy: 0, ...START }
   const renderer = createRenderer(gl, atlas, {
     count: n,
-    mul: layout.mul,
+    block: [cols, rows],
     bg: rgb01(token('--bg')),
     accent: rgb01(token('--accent')),
   })
+
+  /** Ruch kamery o d: za brzegiem bloku coraz ciężej (jak guma), z powrotem do prac normalnie. */
+  function resist(pos: number, d: number, lo: number, hi: number) {
+    const over = pos < lo ? lo - pos : pos > hi ? pos - hi : 0
+    const outward = (pos <= lo && d < 0) || (pos >= hi && d > 0)
+    return outward ? (d * 0.5) / (1 + over / (layout.cw * 0.6)) : d
+  }
 
   // stan ruchu (cele, prędkości, przeciąganie, hover, otwarty projekt)
   const s = {
@@ -110,10 +121,12 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       if (s.open >= 0) on.close()
       on.interact()
     }
-    cam.ox -= dx / cam.z
-    cam.oy -= dy / cam.z
-    s.vx = s.vx * 0.5 - (dx / cam.z) * 0.5
-    s.vy = s.vy * 0.5 - (dy / cam.z) * 0.5
+    const mx = resist(cam.ox, -dx / cam.z, edge.x0, edge.x1)
+    const my = resist(cam.oy, -dy / cam.z, edge.y0, edge.y1)
+    cam.ox += mx
+    cam.oy += my
+    s.vx = s.vx * 0.5 + mx * 0.5
+    s.vy = s.vy * 0.5 + my * 0.5
   })
   const up = (e: PointerEvent) => {
     if (!s.drag) return
@@ -141,10 +154,12 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       if (s.open >= 0) on.close()
       s.fly = false
       const m = e.deltaMode === 1 ? 16 : 1 // kółko liczone w liniach (Firefox) → piksele
-      cam.ox += (e.deltaX * m) / cam.z
-      cam.oy += (e.deltaY * m) / cam.z
-      s.vx = ((e.deltaX * m) / cam.z) * 0.12
-      s.vy = ((e.deltaY * m) / cam.z) * 0.12
+      const mx = resist(cam.ox, (e.deltaX * m) / cam.z, edge.x0, edge.x1)
+      const my = resist(cam.oy, (e.deltaY * m) / cam.z, edge.y0, edge.y1)
+      cam.ox += mx
+      cam.oy += my
+      s.vx = mx * 0.12
+      s.vy = my * 0.12
       on.interact()
     },
     { passive: false },
@@ -165,10 +180,11 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       layout.gp = layout.cw * 0.06
       layout.ch = ((layout.cw - 2 * layout.gp) * TILE.h) / TILE.w + 2 * layout.gp
       renderer.resize(canvas.width, canvas.height)
+      edge = bounds(layout)
       if (!sized) {
-        // start: pierwszy kafel na środku kadru
-        cam.ox = s.tox = layout.cw / 2
-        cam.oy = s.toy = layout.ch / 2
+        // start: środek bloku z projektami na środku kadru
+        cam.ox = s.tox = (edge.x0 + edge.x1) / 2
+        cam.oy = s.toy = (edge.y0 + edge.y1) / 2
         sized = true
       }
     },
@@ -183,6 +199,19 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
         const damp = Math.pow(red ? 0.5 : 0.92, dt)
         s.vx *= damp
         s.vy *= damp
+      }
+      // brzegi: kamera za blokiem wraca do prac (nie przy otwartym projekcie, przelocie ani pod hero)
+      if (!s.drag && !s.fly && !s.hold && s.open < 0) {
+        const tx = clamp(cam.ox, edge.x0, edge.x1), ty = clamp(cam.oy, edge.y0, edge.y1)
+        const pull = red ? 1 : 1 - Math.pow(1 - 0.12, dt), brake = Math.pow(0.7, dt)
+        if (tx !== cam.ox) {
+          cam.ox += (tx - cam.ox) * pull
+          s.vx *= brake
+        }
+        if (ty !== cam.oy) {
+          cam.oy += (ty - cam.oy) * pull
+          s.vy *= brake
+        }
       }
       // przelot do celu (otwarcie projektu)
       if (s.fly) {
@@ -215,7 +244,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
 
       // projekt na środku kadru (co 4 klatki wystarczy)
       if (++s.frame % 4 === 0) {
-        const f = s.open >= 0 && s.cell ? s.cell : cellAt(cam.ox, cam.oy, layout)
+        const f = s.open >= 0 && s.cell ? s.cell : closest(cam.ox, cam.oy, layout)
         if (f.i !== s.focus) {
           s.focus = f.i
           on.focus(f.i)
@@ -234,15 +263,15 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
     },
 
     open(i) {
-      const h = nearest(i, cam, layout)
-      if (h) openCell(h)
+      if (i >= 0 && i < n) openCell(cellOfProject(i, layout))
     },
 
     unzoom() {
       if (s.open < 0) return
       s.open = -1
       s.tz = 1
-      if (s.cell) {
+      // wracamy na środek kafla; przy przeciąganiu nie, bo kamerę prowadzi wtedy palec/mysz
+      if (s.cell && !s.drag) {
         s.tox = s.cell.x
         s.toy = s.cell.y
         s.fly = true

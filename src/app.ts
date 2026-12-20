@@ -9,6 +9,7 @@ import { $, loadImage } from './lib/dom'
 import { scramble } from './lib/scramble'
 import { fonts } from './lib/tokens'
 import { createBoot } from './ui/boot'
+import { createCursor } from './ui/cursor'
 import { renderIndeks } from './ui/indeks'
 import { createPanel } from './ui/panel'
 import { createReadout } from './ui/readout'
@@ -28,6 +29,7 @@ const dprNow = () => Math.min(devicePixelRatio || 1, 1.75)
 export async function start(): Promise<void> {
   if (!projects.length) throw new Error('Brak projektów: dodaj folder w src/content/projects (instrukcja w src/content/README.md)')
 
+  createCursor($('cursor'))
   $('ni').querySelector('.n')!.textContent = String(projects.length)
   const boot = createBoot($('boot'), $('bp'))
   await fontsReady()
@@ -97,7 +99,7 @@ export async function start(): Promise<void> {
     if (!p) return
     panel.project(p, { prev: () => go((i + n - 1) % n), next: () => go((i + 1) % n) })
   }
-  /** Leć do projektu i (najbliższy kafel z nim). */
+  /** Leć do kafla projektu i i otwórz panel. */
   function go(i: number) {
     if (!grid) {
       showProject(i)

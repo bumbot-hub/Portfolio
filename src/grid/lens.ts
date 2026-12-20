@@ -27,7 +27,7 @@ uniform vec2 uTileSize;   // kafel w atlasie w px
 uniform float uCols;      // kafli w rzędzie atlasu
 uniform float uCount;     // liczba projektów
 uniform float uImgRatio;  // jaka część kafla to obrazek (reszta to podpis)
-uniform vec2 uMul;        // mnożniki rozkładu projektów (math.ts → pickMultipliers)
+uniform vec2 uBlock;      // kolumny i rzędy bloku z projektami (math.ts → blockSize)
 uniform vec3 uBg;
 uniform vec3 uAccent;
 
@@ -64,12 +64,15 @@ vec3 scene(vec2 p) {
   float hv = (cx == uHover.x && cy == uHover.y) ? uHoverAmt : 0.0;
   vec2 t = (local - 0.5 * uCell) / (1.0 + 0.04 * hv) + 0.5 * ts;
 
-  // 6. Który projekt i gdzie leży w atlasie.
-  float id = floor(mod(cx * uMul.x + cy * uMul.y + 0.5, uCount));
+  // 6. Który projekt i gdzie leży w atlasie. Projekty leżą po kolei w bloku uBlock;
+  //    poza blokiem (i w pustych miejscach ostatniego rzędu) nie ma kafla.
+  float id = cy * uBlock.x + cx;
+  float has = step(-0.5, cx) * step(cx, uBlock.x - 0.5) * step(-0.5, cy) * step(cy, uBlock.y - 0.5) * step(id, uCount - 0.5);
+  id = clamp(id, 0.0, uCount - 1.0);
   vec2 tc = clamp(t / ts, 0.0, 1.0);
   vec2 uv = (vec2(mod(id, uCols), floor(id / uCols)) + tc) * uTileSize / uAtlasSize;
   vec3 c = texture2D(uAtlas, uv).rgb;
-  float inside = step(0.0, t.x) * step(0.0, t.y) * step(t.x, ts.x) * step(t.y, ts.y);
+  float inside = has * step(0.0, t.x) * step(0.0, t.y) * step(t.x, ts.x) * step(t.y, ts.y);
 
   // 7. Ostrość: środek kadru w kolorze, brzegi ciemniejsze i odbarwione.
   float focus = max(hv, mix(1.0, smoothstep(1.3, 0.35, length(p)), uFocus));
@@ -97,7 +100,7 @@ void main() {
 
 export interface StaticUniforms {
   count: number
-  mul: [number, number]
+  block: [number, number]
   bg: [number, number, number]
   accent: [number, number, number]
 }
@@ -164,7 +167,7 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, s: Stati
   gl.uniform1f(u('uCols'), atlas.cols)
   gl.uniform1f(u('uCount'), s.count)
   gl.uniform1f(u('uImgRatio'), TILE.img / TILE.h)
-  gl.uniform2f(u('uMul'), s.mul[0], s.mul[1])
+  gl.uniform2f(u('uBlock'), s.block[0], s.block[1])
   gl.uniform3f(u('uBg'), ...s.bg)
   gl.uniform3f(u('uAccent'), ...s.accent)
 
