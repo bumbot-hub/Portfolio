@@ -1,0 +1,275 @@
+// Sterowanie siatką: kamera, przeciąganie z inercją, kółko, wybór kafla i przelot do projektu.
+
+import type { Project } from '../data/types'
+import { reducedMotion as red } from '../lib/motion'
+import { rgb01, token } from '../lib/tokens'
+import { TILE, type Atlas } from './atlas'
+import { createRenderer } from './lens'
+import { cellAt, nearest, pick, pickMultipliers, type Camera, type Cell, type Layout } from './math'
+
+export interface GridEvents {
+  open(i: number): void // kliknięto kafel: pokaż panel projektu
+  close(): void // przeciągnięcie albo klik w tło zamyka panel
+  focus(i: number): void // zmienił się projekt na środku kadru
+  hover(i: number | null, x: number, y: number): void
+  interact(): void // użytkownik ruszył siatkę (chowamy podpowiedź)
+}
+
+export interface Grid {
+  readonly cam: Camera
+  /** Rysuj siatkę (wyłączone, gdy zasłania ją hero). */
+  visible: boolean
+  /** Reaguj na kursor (wyłączone w trakcie przejścia z hero). */
+  interactive: boolean
+  resize(vw: number, vh: number, dpr: number): void
+  frame(now: number): void
+  open(i: number): void
+  unzoom(): void
+  /** Zamroź kamerę w „oddaleniu” (stan pod hero). */
+  hold(): void
+  release(): void
+  nudge(dx: number, dy: number): void
+}
+
+const BASE_LENS = 0.8 // siła soczewki w spoczynku
+const START = { z: 0.5, k: 2.6 } // kamera pod hero: oddalona i mocno wygięta
+
+export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, projects: Project[], atlas: Atlas, on: GridEvents): Grid {
+  const n = projects.length
+  const layout: Layout = { cw: 300, ch: 380, gp: 18, n, mul: pickMultipliers(n) }
+  const cam: Camera = red ? { ox: 0, oy: 0, z: 1, k: BASE_LENS } : { ox: 0, oy: 0, ...START }
+  const renderer = createRenderer(gl, atlas, {
+    count: n,
+    mul: layout.mul,
+    bg: rgb01(token('--bg')),
+    accent: rgb01(token('--accent')),
+  })
+
+  // stan ruchu (cele, prędkości, przeciąganie, hover, otwarty projekt)
+  const s = {
+    tox: 0, toy: 0, tz: 1, vx: 0, vy: 0, fly: false,
+    drag: false, moved: 0, lx: 0, ly: 0, lt: 0, mx: -1, my: -1, touch: false,
+    hov: null as Cell | null, hc: null as Cell | null, ha: 0,
+    open: -1, cell: null as Cell | null, hold: true, t: 0, frame: 0, focus: -1,
+  }
+  let vw = 0, vh = 0, dpr = 1, sized = false
+  const same = (a: Cell | null, b: Cell) => !!a && a.cx === b.cx && a.cy === b.cy
+
+  function openCell(h: Cell) {
+    s.open = h.i
+    s.cell = h
+    s.hov = h
+    if (!same(s.hc, h)) s.ha = 0
+    s.hc = h
+    // kafel ląduje obok panelu: wymiary muszą się zgadzać z #panel w app.css
+    const side = vw > 820
+    const pw = side ? Math.min(440, vw * 0.42) : 0
+    const sheet = side ? 0 : vh * 0.58
+    const tw = layout.cw - 2 * layout.gp, th = layout.ch - 2 * layout.gp
+    const tz = side ? Math.min((vh * 0.64) / th, ((vw - pw) * 0.7) / tw) : Math.min(((vh - sheet) * 0.7) / th, (vw * 0.8) / tw)
+    const sx = side ? (vw - pw) / 2 : vw / 2
+    const sy = side ? vh / 2 : (vh - sheet) / 2 + 8
+    s.tz = tz
+    s.tox = h.x - (sx - vw / 2) / tz
+    s.toy = h.y - (sy - vh / 2) / tz
+    s.fly = true
+    s.vx = s.vy = 0
+    on.open(h.i)
+    on.interact()
+  }
+
+  // ===== Wskaźnik (mysz, dotyk, rysik) =====
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!grid.interactive) return
+    s.touch = e.pointerType !== 'mouse'
+    try {
+      canvas.setPointerCapture(e.pointerId)
+    } catch {
+      /* niektóre przeglądarki odmawiają, nic się nie dzieje */
+    }
+    s.drag = true
+    s.fly = false
+    s.moved = 0
+    s.lx = e.clientX
+    s.ly = e.clientY
+    s.lt = performance.now()
+    s.vx = s.vy = 0
+    canvas.classList.add('drag')
+  })
+  canvas.addEventListener('pointermove', (e) => {
+    s.mx = e.clientX
+    s.my = e.clientY
+    if (e.pointerType === 'mouse') s.touch = false
+    if (!s.drag) return
+    const dx = e.clientX - s.lx, dy = e.clientY - s.ly
+    s.lx = e.clientX
+    s.ly = e.clientY
+    s.lt = performance.now()
+    s.moved += Math.abs(dx) + Math.abs(dy)
+    if (s.moved > 6) {
+      if (s.open >= 0) on.close()
+      on.interact()
+    }
+    cam.ox -= dx / cam.z
+    cam.oy -= dy / cam.z
+    s.vx = s.vx * 0.5 - (dx / cam.z) * 0.5
+    s.vy = s.vy * 0.5 - (dy / cam.z) * 0.5
+  })
+  const up = (e: PointerEvent) => {
+    if (!s.drag) return
+    s.drag = false
+    canvas.classList.remove('drag')
+    if (performance.now() - s.lt > 90) s.vx = s.vy = 0 // przytrzymane przed puszczeniem: bez rzutu
+    if (s.moved >= 6) return
+    s.vx = s.vy = 0
+    const h = pick(e.clientX, e.clientY, vw, vh, cam, layout)
+    if (h) {
+      if (s.open >= 0 && same(s.cell, h)) on.close()
+      else openCell(h)
+    } else if (s.open >= 0) on.close()
+  }
+  canvas.addEventListener('pointerup', up)
+  canvas.addEventListener('pointercancel', up)
+  canvas.addEventListener('pointerleave', () => {
+    if (!s.drag) s.mx = -1
+  })
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault()
+      if (!grid.interactive) return
+      if (s.open >= 0) on.close()
+      s.fly = false
+      const m = e.deltaMode === 1 ? 16 : 1 // kółko liczone w liniach (Firefox) → piksele
+      cam.ox += (e.deltaX * m) / cam.z
+      cam.oy += (e.deltaY * m) / cam.z
+      s.vx = ((e.deltaX * m) / cam.z) * 0.12
+      s.vy = ((e.deltaY * m) / cam.z) * 0.12
+      on.interact()
+    },
+    { passive: false },
+  )
+
+  const grid: Grid = {
+    cam,
+    visible: false,
+    interactive: false,
+
+    resize(w, h, d) {
+      vw = w
+      vh = h
+      dpr = d
+      canvas.width = Math.round(vw * dpr)
+      canvas.height = Math.round(vh * dpr)
+      layout.cw = Math.max(210, Math.min(360, Math.min(vw, vh) * 0.42))
+      layout.gp = layout.cw * 0.06
+      layout.ch = ((layout.cw - 2 * layout.gp) * TILE.h) / TILE.w + 2 * layout.gp
+      renderer.resize(canvas.width, canvas.height)
+      if (!sized) {
+        // start: pierwszy kafel na środku kadru
+        cam.ox = s.tox = layout.cw / 2
+        cam.oy = s.toy = layout.ch / 2
+        sized = true
+      }
+    },
+
+    frame(now) {
+      const dt = Math.min(50, now - (s.t || now)) / 16.67
+      s.t = now
+      // inercja po puszczeniu
+      if (!s.drag && !s.fly) {
+        cam.ox += s.vx * dt
+        cam.oy += s.vy * dt
+        const damp = Math.pow(red ? 0.5 : 0.92, dt)
+        s.vx *= damp
+        s.vy *= damp
+      }
+      // przelot do celu (otwarcie projektu)
+      if (s.fly) {
+        const a = red ? 1 : 1 - Math.pow(1 - 0.085, dt)
+        cam.ox += (s.tox - cam.ox) * a
+        cam.oy += (s.toy - cam.oy) * a
+        if (Math.abs(s.tox - cam.ox) + Math.abs(s.toy - cam.oy) < 0.2) s.fly = false
+      }
+      if (!s.hold) {
+        cam.z += (s.tz - cam.z) * (red ? 1 : 1 - Math.pow(1 - 0.07, dt))
+        // im szybciej lecimy, tym mocniej wygina się soczewka; przy otwartym projekcie prawie płasko
+        const speed = red ? 0 : Math.min(0.55, Math.hypot(s.vx, s.vy) * cam.z * 0.014)
+        const target = s.open >= 0 ? 0.05 : BASE_LENS + speed
+        cam.k += (target - cam.k) * (red ? 1 : 1 - Math.pow(1 - 0.06, dt))
+      }
+
+      // kafel pod kursorem
+      if (s.open < 0) {
+        const h = grid.interactive && !s.drag && !s.touch && s.mx >= 0 && !s.hold ? pick(s.mx, s.my, vw, vh, cam, layout) : null
+        if (h && !same(s.hc, h)) {
+          s.hc = h
+          s.ha = 0
+        }
+        s.hov = h
+      }
+      s.ha += ((s.hov ? 1 : 0) - s.ha) * (red ? 1 : 0.2)
+      const hover = s.open < 0 ? s.hov : null
+      on.hover(hover ? hover.i : null, s.mx, s.my)
+      canvas.classList.toggle('hot', !!hover)
+
+      // projekt na środku kadru (co 4 klatki wystarczy)
+      if (++s.frame % 4 === 0) {
+        const f = s.open >= 0 && s.cell ? s.cell : cellAt(cam.ox, cam.oy, layout)
+        if (f.i !== s.focus) {
+          s.focus = f.i
+          on.focus(f.i)
+        }
+      }
+
+      if (!grid.visible) return
+      renderer.draw({
+        ox: cam.ox, oy: cam.oy, zoom: cam.z, lens: cam.k,
+        cellW: layout.cw, cellH: layout.ch, dpr,
+        time: red ? 0 : now / 1000,
+        hover: s.hc ? [s.hc.cx, s.hc.cy] : [1e5, 1e5],
+        hoverAmt: s.ha,
+        focus: Math.min(1, BASE_LENS * 2.6),
+      })
+    },
+
+    open(i) {
+      const h = nearest(i, cam, layout)
+      if (h) openCell(h)
+    },
+
+    unzoom() {
+      if (s.open < 0) return
+      s.open = -1
+      s.tz = 1
+      if (s.cell) {
+        s.tox = s.cell.x
+        s.toy = s.cell.y
+        s.fly = true
+      }
+      s.hov = null
+    },
+
+    hold() {
+      s.hold = true
+      s.vx = s.vy = 0
+      if (!red) {
+        cam.k = START.k
+        cam.z = START.z
+      }
+    },
+
+    release() {
+      s.hold = false
+    },
+
+    nudge(dx, dy) {
+      if (s.open >= 0) on.close()
+      s.fly = false
+      s.vx += dx * 9
+      s.vy += dy * 9
+      on.interact()
+    },
+  }
+  return grid
+}

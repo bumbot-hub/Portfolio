@@ -11,5 +11,9 @@
   "devDependencies": {
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1"
   }
 }

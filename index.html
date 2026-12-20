@@ -2,12 +2,82 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio</title>
+    <title>Kamil Kula — portfolio</title>
+    <meta name="description" content="Brand identity designer portfolio: marks, visual systems, posters and key visuals." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
-    <div id="app"></div>
+  <body class="hero">
+    <!-- Siatka projektów (WebGL) -->
+    <canvas id="gl" role="img" aria-label="Project grid"></canvas>
+
+    <!-- Ekran startowy: obraz zamieniony na znaki ASCII -->
+    <section id="hero" aria-label="Intro">
+      <canvas id="ascii" aria-hidden="true"></canvas>
+      <div class="hx">
+        <div class="hn" aria-hidden="true">Kamil Kula</div>
+        <p class="hr">Brand identity designer. Marks, visual systems, posters and key visuals.</p>
+        <button class="hb cta" id="enter"><span class="lb">View work</span><span aria-hidden="true">↓</span></button>
+      </div>
+      <p class="hh">
+        <span class="m">Hover the image · scroll to enter</span>
+        <span class="t">Touch the image · swipe up to enter</span>
+      </p>
+    </section>
+
+    <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="cross" aria-hidden="true"></div>
+
+    <header>
+      <div class="bar">
+        <div class="id">
+          <button id="home" aria-label="Home">
+            <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+              <path class="arc1" d="M17 5a15 15 0 0 0 0 30" />
+              <path class="arc2" d="M23 11a9 9 0 0 1 0 18" />
+            </svg>
+            <span><b class="nm">Kamil Kula</b><small>Brand identity &amp; graphic design</small></span>
+          </button>
+          <h1 class="sr">Kamil Kula, brand identity designer portfolio</h1>
+        </div>
+        <nav aria-label="Menu">
+          <button class="hb" id="ni"><span class="lb">Index</span><span class="n"></span></button>
+          <!-- About i Contact na razie wyłączone (disabled): widać je w menu, ale nie da się ich kliknąć -->
+          <button class="hb" disabled><span class="lb">About</span></button>
+          <button class="hb" disabled><span class="lb">Contact</span></button>
+        </nav>
+      </div>
+      <canvas id="rl" aria-hidden="true"></canvas>
+    </header>
+
+    <div id="hint">Drag to look around · click a project to open it</div>
+    <div id="tag" aria-hidden="true"><b></b><span></span></div>
+
+    <footer>
+      <div class="rd" aria-live="polite">
+        <p class="k">In frame <b id="fi"></b></p>
+        <p class="fn" id="fn"></p>
+        <p class="k" id="fc"></p>
+      </div>
+    </footer>
+
+    <aside id="panel" aria-live="polite"></aside>
+
+    <section id="list" aria-label="Project list">
+      <h2>Index</h2>
+      <p class="note" id="ln"></p>
+      <div id="rows"></div>
+    </section>
+
+    <div id="boot">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path class="arc1" d="M17 5a15 15 0 0 0 0 30" />
+        <path class="arc2" d="M23 11a9 9 0 0 1 0 18" />
+      </svg>
+      <div class="mono" id="bp">Calibrating lens 0%</div>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
