@@ -33,10 +33,14 @@ function load(): Project[] {
     const { slug } = split(path)
     const m = media.get(slug)
     if (!m?.cover) missing.push(slug)
-    const gallery = (m?.gallery ?? [])
-      .sort((a, b) => a[0].localeCompare(b[0], 'pl', { numeric: true }))
-      .map(([, url]) => url)
-    return { ...meta, slug, cover: m?.cover ?? null, gallery }
+    const sorted = (m?.gallery ?? []).sort((a, b) => a[0].localeCompare(b[0], 'pl', { numeric: true }))
+    return {
+      ...meta,
+      slug,
+      cover: m?.cover ?? null,
+      gallery: sorted.map(([, url]) => url),
+      files: Object.fromEntries(sorted),
+    }
   })
 
   if (missing.length && import.meta.env.DEV) {

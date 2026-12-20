@@ -28,6 +28,7 @@ uniform float uCols;      // kafli w rzędzie atlasu
 uniform float uCount;     // liczba projektów
 uniform float uImgRatio;  // jaka część kafla to obrazek (reszta to podpis)
 uniform vec2 uBlock;      // kolumny i rzędy bloku z projektami (math.ts → blockSize)
+uniform vec4 uSlots[16];  // kto stoi na danym miejscu bloku: indeks projektu albo -1 (math.ts → arrange), 4 miejsca na vec4
 uniform vec3 uBg;
 uniform vec3 uAccent;
 
@@ -64,10 +65,19 @@ vec3 scene(vec2 p) {
   float hv = (cx == uHover.x && cy == uHover.y) ? uHoverAmt : 0.0;
   vec2 t = (local - 0.5 * uCell) / (1.0 + 0.04 * hv) + 0.5 * ts;
 
-  // 6. Który projekt i gdzie leży w atlasie. Projekty leżą po kolei w bloku uBlock;
-  //    poza blokiem (i w pustych miejscach ostatniego rzędu) nie ma kafla.
-  float id = cy * uBlock.x + cx;
-  float has = step(-0.5, cx) * step(cx, uBlock.x - 0.5) * step(-0.5, cy) * step(cy, uBlock.y - 0.5) * step(id, uCount - 0.5);
+  // 6. Który projekt i gdzie leży w atlasie. Miejsce w bloku (rząd po rzędzie) → projekt z uSlots;
+  //    poza blokiem i na pustych miejscach nie ma kafla.
+  float slot = cy * uBlock.x + cx;
+  float sv = floor(slot / 4.0); // który vec4 w uSlots
+  float id = -1.0;
+  for (int k = 0; k < 16; k++) {
+    if (float(k) == sv) {
+      vec4 v = uSlots[k];
+      float r = slot - sv * 4.0;
+      id = r < 0.5 ? v.x : r < 1.5 ? v.y : r < 2.5 ? v.z : v.w;
+    }
+  }
+  float has = step(-0.5, cx) * step(cx, uBlock.x - 0.5) * step(-0.5, cy) * step(cy, uBlock.y - 0.5) * step(-0.5, id);
   id = clamp(id, 0.0, uCount - 1.0);
   vec2 tc = clamp(t / ts, 0.0, 1.0);
   vec2 uv = (vec2(mod(id, uCols), floor(id / uCols)) + tc) * uTileSize / uAtlasSize;
@@ -101,6 +111,7 @@ void main() {
 export interface StaticUniforms {
   count: number
   block: [number, number]
+  slots: number[] // miejsce w bloku → projekt (-1 = puste), najwyżej 64 miejsca
   bg: [number, number, number]
   accent: [number, number, number]
 }
@@ -168,6 +179,10 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, s: Stati
   gl.uniform1f(u('uCount'), s.count)
   gl.uniform1f(u('uImgRatio'), TILE.img / TILE.h)
   gl.uniform2f(u('uBlock'), s.block[0], s.block[1])
+  if (s.slots.length > 64) throw new Error('Siatka mieści najwyżej 64 miejsca (uSlots w shaderze)')
+  const slots = new Float32Array(64).fill(-1)
+  slots.set(s.slots)
+  gl.uniform4fv(u('uSlots'), slots)
   gl.uniform3f(u('uBg'), ...s.bg)
   gl.uniform3f(u('uAccent'), ...s.accent)
 

@@ -14,7 +14,7 @@ export function createReadout(projects: Project[]) {
     focus(i: number) {
       const p = projects[i]
       if (!p) return
-      index.textContent = `${String(i + 1).padStart(2, '0')}/${total}`
+      index.textContent = `${String(i + 1).padStart(2, '0')}/${String(total).padStart(2, '0')}`
       scramble(name, p.title)
       meta.textContent = `${p.category} · ${p.year}`
     },

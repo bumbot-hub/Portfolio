@@ -1,4 +1,4 @@
-// Dyrygent: składa moduły w stronę i pilnuje trybów (hero ↔ siatka), menu, panelu i klawiatury.
+// Dyrygent: składa moduły w stronę i pilnuje trybów (hero ↔ siatka), menu, pop-upu projektu i klawiatury.
 
 import { projects } from './data/projects'
 import { buildAtlas } from './grid/atlas'
@@ -9,9 +9,9 @@ import { $, loadImage } from './lib/dom'
 import { scramble } from './lib/scramble'
 import { fonts } from './lib/tokens'
 import { createBoot } from './ui/boot'
+import { createCase } from './ui/case'
 import { createCursor } from './ui/cursor'
 import { renderIndeks } from './ui/indeks'
-import { createPanel } from './ui/panel'
 import { createReadout } from './ui/readout'
 import { createRuler } from './ui/ruler'
 
@@ -49,7 +49,11 @@ export async function start(): Promise<void> {
 
   const readout = createReadout(projects)
   const ruler = createRuler($<HTMLCanvasElement>('rl'))
-  const panel = createPanel($('panel'), () => closePanel())
+  const caseView = createCase($('case'), $('skin'), projects, {
+    prev: () => switchTo((caseView.index + n - 1) % n),
+    next: () => switchTo((caseView.index + 1) % n),
+    close: () => requestClose(),
+  })
   const hero = createHero($<HTMLCanvasElement>('ascii'), heroEl, (x, y) => enterGrid(x, y))
   hero.setImage(heroImg)
 
@@ -61,7 +65,7 @@ export async function start(): Promise<void> {
           showProject(i)
           hideHint()
         },
-        close: () => closePanel(),
+        close: () => requestClose(),
         focus: (i) => readout.focus(i),
         hover: (i, x, y) => readout.hover(i, x, y),
         interact: () => hideHint(),
@@ -76,7 +80,7 @@ export async function start(): Promise<void> {
     $('ln').textContent = 'Your browser does not support WebGL, so here is the project list.'
   }
 
-  // ===== Menu, panel, Indeks =====
+  // ===== Menu, pop-up projektu, Indeks =====
   function hideHint() {
     hint.classList.add('off')
   }
@@ -90,22 +94,72 @@ export async function start(): Promise<void> {
     list.classList.remove('on')
     $('ni').setAttribute('aria-current', 'false')
   }
-  function closePanel() {
-    panel.close()
+  // Link do projektu: adres strony + #folder-projektu (np. …/#hotb26).
+  // Otwarcie dopisuje wpis do historii, więc przycisk „wstecz” (np. na telefonie) zamyka pop-up.
+  const fromHash = () => projects.findIndex((p) => p.slug === decodeURIComponent(location.hash.slice(1)))
+  let fromHistory = false // projekt otwiera się z adresu/historii: nie dopisujemy nowego wpisu
+  let morph = true // czy pop-up ma wyrosnąć z kafla (nie, gdy otwieramy prosto z ekranu startowego)
+
+  /** Siatka doleciała do kafla i (albo nie ma siatki): pokaż projekt. */
+  function showProject(i: number) {
+    const slug = `#${projects[i]!.slug}`
+    if (caseView.isOpen) {
+      caseView.swap(i)
+      if (!fromHistory) history.replaceState(history.state, '', slug)
+    } else {
+      const g = grid
+      void caseView.open(i, g && morph ? g.imageRect(i) : null).then(() => {
+        if (g && caseView.isOpen) g.visible = false // siatka jest zasłonięta: nie rysujemy jej na próżno
+      })
+      if (!fromHistory) history.pushState({ case: true }, '', slug)
+    }
+    fromHistory = false
+    morph = true
+  }
+  /** Poprzedni / następny projekt w otwartym pop-upie (siatka za nim też przelatuje). */
+  function switchTo(i: number) {
+    if (grid) grid.open(i)
+    else showProject(i)
+  }
+  /** Zamknij pop-up. Jeśli otwarcie dopisało wpis do historii, cofamy się (zamknie go popstate). */
+  function requestClose() {
+    if (!caseView.isOpen) {
+      grid?.unzoom()
+      return
+    }
+    if (history.state?.case) history.back()
+    else {
+      history.replaceState(null, '', location.pathname + location.search)
+      void closeCase()
+    }
+  }
+  async function closeCase() {
+    if (!caseView.isOpen) return
+    const g = grid && mode === 'grid' ? grid : null
+    const i = caseView.index
+    if (g) g.visible = true
+    await caseView.close(g ? () => g.imageRect(i) : null)
     grid?.unzoom()
   }
-  function showProject(i: number) {
-    const p = projects[i]
-    if (!p) return
-    panel.project(p, { prev: () => go((i + n - 1) % n), next: () => go((i + 1) % n) })
-  }
-  /** Leć do kafla projektu i i otwórz panel. */
+  addEventListener('popstate', () => {
+    const i = fromHash()
+    if (i < 0) void closeCase()
+    else if (i !== caseView.index) {
+      fromHistory = true
+      go(i)
+    }
+  })
+
+  /** Leć do kafla projektu i i otwórz go. */
   function go(i: number) {
     if (!grid) {
       showProject(i)
       return
     }
-    if (mode === 'hero') enterGrid(vw / 2, vh / 2)
+    if (mode === 'hero') {
+      morph = false
+      enterGrid(vw / 2, vh / 2)
+    }
     grid.open(i)
   }
 
@@ -133,7 +187,6 @@ export async function start(): Promise<void> {
     if (mode === 'hero' || hero.transitioning || !grid) return
     const g = grid
     closeList()
-    closePanel()
     mode = 'hero'
     hero.active = true
     document.body.classList.add('hero')
@@ -146,17 +199,14 @@ export async function start(): Promise<void> {
   }
 
   // ===== Zdarzenia =====
+  // (kiedy pop-up projektu jest otwarty, reszta strony jest wyłączona, więc tych przycisków nie da się wtedy kliknąć)
   $('home').addEventListener('click', () => {
     closeList()
-    closePanel()
     exitToHero()
   })
   $('ni').addEventListener('click', () => {
     if (listOn()) closeList()
-    else {
-      closePanel()
-      openList()
-    }
+    else openList()
   })
   $('enter').addEventListener('click', (e) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -176,13 +226,14 @@ export async function start(): Promise<void> {
   const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (listOn()) closeList()
-      else closePanel()
+      if (caseView.isOpen) requestClose()
+      else if (listOn()) closeList()
       return
     }
+    if (caseView.isOpen) return // strzałki przewijają pop-up, a nie siatkę za nim
     if (mode === 'hero') {
       const onButton = document.activeElement instanceof HTMLButtonElement
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key) && !listOn() && !panel.isOpen && !onButton) {
+      if (['ArrowDown', 'PageDown', ' '].includes(e.key) && !listOn() && !onButton) {
         e.preventDefault()
         enterGrid(vw / 2, vh / 2)
       }
@@ -206,6 +257,13 @@ export async function start(): Promise<void> {
   addEventListener('resize', resize)
   resize()
   readout.focus(0)
+
+  // wejście z linkiem do projektu (…/#hotb26): od razu otwieramy go
+  const linked = fromHash()
+  if (linked >= 0) {
+    fromHistory = true
+    go(linked)
+  }
 
   // ===== Jedna pętla animacji dla wszystkiego =====
   const loop = (now: number) => {

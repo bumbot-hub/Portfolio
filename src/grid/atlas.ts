@@ -19,7 +19,7 @@ export interface Atlas {
 const pot = (v: number) => 2 ** Math.ceil(Math.log2(Math.max(1, v)))
 
 /** Kolor kafla projektu bez okładki. Odcienie co 137,5° (złoty kąt), więc kolejne projekty mocno się różnią. */
-const tileColor = (i: number) => `hsl(${Math.round((i * 137.508 + 20) % 360)}, 50%, 55%)`
+export const tileColor = (i: number): string => `hsl(${Math.round((i * 137.508 + 20) % 360)}, 50%, 55%)`
 
 function drawCover(g: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number) {
   const iw = img.naturalWidth || w, ih = img.naturalHeight || h

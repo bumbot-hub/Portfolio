@@ -59,7 +59,10 @@
       </div>
     </footer>
 
-    <aside id="panel" aria-live="polite"></aside>
+    <!-- Pop-up projektu (case study). Treść wstawia src/ui/case.ts z danych w project.ts -->
+    <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden></div>
+    <!-- Obrazek kafla, który przy otwieraniu rośnie w pop-up (a przy zamykaniu wraca do kafla) -->
+    <div id="skin" aria-hidden="true" hidden></div>
 
     <section id="list" aria-label="Project list">
       <h2>Index</h2>

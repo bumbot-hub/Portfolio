@@ -18,6 +18,8 @@ export interface Layout {
   n: number // liczba projektów
   cols: number // wymiary bloku z projektami (patrz blockSize)
   rows: number
+  slots: number[] // miejsce w bloku (po kolei, rząd po rzędzie) → indeks projektu albo -1 (patrz arrange)
+  slotOf: number[] // indeks projektu → jego miejsce w bloku
 }
 
 export interface Cell {
@@ -35,33 +37,63 @@ export const lensScale = (r2: number, k: number): number => 1 + k * r2 + 0.35 * 
 const shift = (cx: number, l: Layout) => (((cx % 2) + 2) % 2) * l.ch * 0.5
 
 /**
- * Wymiary bloku: możliwie mało pustych miejsc, raczej szerzej niż wyżej.
- * 8 projektów → 4×2, 9 → 3×3, 12 → 4×3.
+ * Wymiary bloku: możliwie mało pustych miejsc, raczej szerzej niż wyżej. Nieparzysta liczba kolumn
+ * ma prawdziwy środek (tam stoi projekt 01), więc parzysta dostaje karę.
+ * 6 projektów → 3×2, 7 → 3×3, 8 → 3×3, 12 → 4×3.
  */
 export function blockSize(n: number): [number, number] {
   const empty = (c: number) => c * Math.ceil(n / c) - n
+  const cost = (c: number) => empty(c) + (c % 2 ? 0 : 1.5)
   const lo = Math.max(1, Math.ceil(Math.sqrt(n)))
   const hi = Math.max(lo, Math.ceil(Math.sqrt(n * 1.6)))
   let cols = lo
-  for (let c = lo; c <= hi; c++) if (empty(c) < empty(cols)) cols = c
+  for (let c = lo; c <= hi; c++) if (cost(c) < cost(cols)) cols = c
   cols = Math.min(cols, Math.max(1, n))
   return [cols, Math.ceil(n / cols)]
 }
 
+/**
+ * Kto gdzie stoi: projekt 01 na miejscu najbliżej środka bloku, kolejne coraz dalej od środka,
+ * a puste miejsca (gdy projektów jest mniej niż miejsc) zostają na brzegach.
+ * `ratio` = wysokość komórki / szerokość (pozycje liczone w szerokościach komórki).
+ */
+export function arrange(n: number, cols: number, rows: number, ratio: number) {
+  const all = Array.from({ length: cols * rows }, (_, k) => k)
+  const pos = all.map((k) => {
+    const cx = k % cols
+    return [cx + 0.5, (Math.floor(k / cols) + 0.5 - (cx % 2) * 0.5) * ratio] as const
+  })
+  const xs = pos.map((p) => p[0]), ys = pos.map((p) => p[1])
+  const mx = (Math.min(...xs) + Math.max(...xs)) / 2
+  const my = (Math.min(...ys) + Math.max(...ys)) / 2
+  // odległość od środka (zaokrąglona, żeby remisy rozstrzygała zawsze kolejność miejsc)
+  const dist = (k: number) => Math.round(Math.hypot(pos[k]![0] - mx, pos[k]![1] - my) * 1e4)
+  const order = [...all].sort((a, b) => dist(a) - dist(b) || a - b)
+  const slots = all.map(() => -1)
+  const slotOf: number[] = []
+  order.slice(0, n).forEach((k, i) => {
+    slots[k] = i
+    slotOf[i] = k
+  })
+  return { slots, slotOf }
+}
+
 export function cellOf(cx: number, cy: number, l: Layout): Cell {
   const inBlock = cx >= 0 && cx < l.cols && cy >= 0 && cy < l.rows
-  const i = cy * l.cols + cx
   return {
     cx,
     cy,
-    i: inBlock && i < l.n ? i : -1,
+    i: inBlock ? (l.slots[cy * l.cols + cx] ?? -1) : -1,
     x: cx * l.cw + l.cw / 2,
     y: cy * l.ch + l.ch / 2 - shift(cx, l),
   }
 }
 
 /** Komórka projektu i. */
-export const cellOfProject = (i: number, l: Layout): Cell => cellOf(i % l.cols, Math.floor(i / l.cols), l)
+export function cellOfProject(i: number, l: Layout): Cell {
+  const k = l.slotOf[i] ?? 0
+  return cellOf(k % l.cols, Math.floor(k / l.cols), l)
+}
 
 /** Projekt najbliższy punktowi świata (do stopki „In frame”). */
 export function closest(wx: number, wy: number, l: Layout): Cell {
@@ -88,6 +120,26 @@ export function bounds(l: Layout) {
     y1 = Math.max(y1, c.y)
   }
   return { x0, x1, y0, y1 }
+}
+
+/**
+ * Punkt świata → punkt ekranu (odwrotność soczewki). Soczewka działa promieniście, więc wystarczy
+ * znaleźć promień r na ekranie, dla którego r · lensScale(r²) daje promień w świecie (bisekcja).
+ */
+export function toScreen(wx: number, wy: number, vw: number, vh: number, cam: Camera): [number, number] {
+  const s = 0.5 * Math.min(vw, vh)
+  const qx = ((wx - cam.ox) * cam.z) / s
+  const qy = (-(wy - cam.oy) * cam.z) / s
+  const qr = Math.hypot(qx, qy)
+  if (qr < 1e-6) return [vw / 2, vh / 2]
+  let lo = 0, hi = qr // lensScale ≥ 1, więc na ekranie promień nie jest większy niż w świecie
+  for (let it = 0; it < 24; it++) {
+    const mid = (lo + hi) / 2
+    if (mid * lensScale(mid * mid, cam.k) < qr) lo = mid
+    else hi = mid
+  }
+  const r = (lo + hi) / 2 / qr
+  return [qx * r * s + vw / 2, -qy * r * s + vh / 2]
 }
 
 /** Punkt ekranu → kafel pod nim (odwrotność tego, co rysuje shader). null = przerwa albo pusto. */
