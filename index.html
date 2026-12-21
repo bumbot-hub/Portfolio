@@ -8,72 +8,108 @@
     <meta name="theme-color" content="#0a0a0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body class="hero">
-    <!-- Siatka projektów (WebGL) -->
-    <canvas id="gl" role="img" aria-label="Project grid"></canvas>
-
-    <!-- Ekran startowy: obraz zamieniony na znaki ASCII -->
-    <section id="hero" aria-label="Intro">
-      <canvas id="ascii" aria-hidden="true"></canvas>
-      <div class="hx">
-        <div class="hn" aria-hidden="true">Kamil Kula</div>
-        <p class="hr">Brand identity designer. Marks, visual systems, posters and key visuals.</p>
-        <button class="hb cta" id="enter"><span class="lb">View work</span><span aria-hidden="true">↓</span></button>
-      </div>
-      <p class="hh">
-        <span class="m">Hover the image · scroll to enter</span>
-        <span class="t">Touch the image · swipe up to enter</span>
-      </p>
-    </section>
-
-    <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-    <header>
-      <h1 class="sr">Kamil Kula, brand identity designer portfolio</h1>
-      <div class="bar">
-        <nav aria-label="Menu">
-          <button class="hb" id="ni"><span class="lb">Index</span><span class="n"></span></button>
-          <!-- About i Contact na razie wyłączone (disabled): widać je w menu, ale nie da się ich kliknąć -->
-          <button class="hb" disabled><span class="lb">About</span></button>
-          <button class="hb" disabled><span class="lb">Contact</span></button>
-        </nav>
-      </div>
-      <canvas id="rl" aria-hidden="true"></canvas>
+  <body>
+    <!-- Pasek u góry: imię (pojawia się, kiedy nie widać dużego imienia z hero), podstrony i mail -->
+    <header class="bar">
+      <a class="nm" id="home" href="#top">Kamil Kula</a>
+      <nav aria-label="Menu">
+        <a class="hb" href="#work"><span class="lb">Work</span></a>
+        <a class="hb" href="#about"><span class="lb">About</span></a>
+        <a class="hb" href="#contact"><span class="lb">Contact</span></a>
+      </nav>
+      <a class="mail" href="mailto:kkamil.kula@gmail.com"><span class="full">kkamil.kula@gmail.com</span><span class="at" aria-hidden="true">@</span></a>
     </header>
 
-    <div id="hint">Drag to look around · click a project to open it</div>
-    <div id="tag" aria-hidden="true"><b></b><span></span></div>
+    <!-- Trzy warstwy jedna na drugiej: hero → Work → reszta strony. Przejścia między nimi robi src/app.ts -->
+    <main>
+      <!-- Hero: imię z soczewką pod kursorem (src/hero/name-lens.ts) -->
+      <section id="top" class="hero" aria-label="Intro">
+        <div class="hx">
+          <h1 class="hn" id="hn">Kamil Kula</h1>
+          <p class="hr">Brand identity designer. Marks, visual systems, posters and key visuals.</p>
+          <div class="hcta">
+            <a class="btn solid" href="#work">View work <span aria-hidden="true">↓</span></a>
+            <a class="btn outline" href="#contact">Contact me</a>
+          </div>
+        </div>
+      </section>
 
-    <footer>
-      <!-- imię i rola (klik = powrót na ekran startowy); widać je tylko w siatce, bo na starcie imię jest duże w hero -->
-      <div class="id">
-        <button id="home" aria-label="Home">
-          <span><b class="nm">Kamil Kula</b><small>Brand identity &amp; graphic design</small></span>
-        </button>
+      <!-- Prace na cały ekran: siatka albo lista na tej samej siatce (przełącznik ▦ / ☰) -->
+      <section id="work" class="work" aria-labelledby="work-title">
+        <div class="stage" id="stage">
+          <canvas id="gl" role="img" aria-label="Projects. Scroll or drag to look around, or switch to the list view." tabindex="0"></canvas>
+          <canvas id="rl" aria-hidden="true"></canvas>
+          <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p id="hint">
+            <span class="m">Scroll or drag to look around · click a project to open it</span>
+            <span class="t">Drag to look around · tap a project to open it</span>
+          </p>
+        </div>
+        <!-- Lista z miniaturami: tylko gdy przeglądarka nie ma WebGL -->
+        <div class="rows" id="rows" tabindex="-1" hidden></div>
+        <div class="whead">
+          <h2 id="work-title">Work <span class="n" id="count"></span></h2>
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="vg" aria-pressed="true" aria-label="Grid view" title="Grid">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" /><rect x="9.5" y="1.5" width="5" height="5" /><rect x="1.5" y="9.5" width="5" height="5" /><rect x="9.5" y="9.5" width="5" height="5" /></svg>
+            </button>
+            <button id="vl" aria-pressed="false" aria-label="List view" title="List">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5h14M1 8h14M1 12.5h14" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reszta strony: zwykłe przewijanie -->
+      <div id="rest" class="rest" tabindex="-1">
+        <section id="about" class="about" aria-labelledby="about-title">
+          <h2 id="about-title" class="kick">About</h2>
+          <div class="ab">
+            <!-- Tu możesz dodać zdjęcie: <img class="me" src="…" alt="Kamil Kula"> (plik wrzuć do folderu public/) -->
+            <p class="big">I’m Kamil, a brand identity designer. I build visual systems that a whole team can pick up and use: logos, colour, type, templates and the rules that hold them together.</p>
+            <p>A lot of my work so far has been for KN Neuron, a student science club, from hackathon identities to app interfaces. I like it best when a brand has to work everywhere at once: on a poster, a sticker, a slide and a phone screen.</p>
+            <p>I also design interfaces and write some code, so I follow a design all the way to the screen, not just to the handoff.</p>
+            <dl class="ab-facts">
+              <div><dt>Focus</dt><dd>Brand identity, visual systems, posters and key visuals, UI</dd></div>
+              <div><dt>Tools</dt><dd>Figma, Affinity</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section id="contact" class="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title" class="kick">Contact</h2>
+          <p class="ask">Have a brand that needs a system? Let’s talk.</p>
+          <div class="em">
+            <a href="mailto:kkamil.kula@gmail.com" id="em">kkamil.kula@gmail.com</a>
+            <button class="btn outline" id="copy" data-copy="kkamil.kula@gmail.com">Copy</button>
+          </div>
+          <!-- Linki: wpisz adres w href. Link bez adresu (href="") jest ukryty. -->
+          <ul class="links">
+            <li><a href="" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+            <li><a href="" target="_blank" rel="noopener">GitHub ↗</a></li>
+          </ul>
+        </section>
+
+        <footer class="foot">
+          <span>© 2026 Kamil Kula</span>
+          <a href="#top">Back to top ↑</a>
+        </footer>
       </div>
-      <!-- odczyt: projekt na środku kadru -->
-      <div class="rd" aria-live="polite">
-        <p class="k">In frame <b id="fi"></b></p>
-        <p class="fn" id="fn"></p>
-        <p class="k" id="fc"></p>
-      </div>
-    </footer>
+    </main>
+
+    <!-- Brzeg soczewki przy przejściu z hero -->
+    <div id="ring" aria-hidden="true"></div>
+    <!-- Podpowiedź przy brzegu: „przepchnij dalej, żeby przejść do sąsiedniej sekcji” -->
+    <p class="pull up" id="pull-up" aria-hidden="true"><span>↑</span> <b>Home</b><i></i></p>
+    <p class="pull dn" id="pull-dn" aria-hidden="true"><span>↓</span> <b>About</b><i></i></p>
+
+    <!-- Etykieta projektu pod kursorem w siatce -->
+    <div id="tag" aria-hidden="true"><b></b><span></span></div>
 
     <!-- Pop-up projektu (case study). Treść wstawia src/ui/case.ts z danych w project.ts -->
     <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden></div>
     <!-- Obrazek kafla, który przy otwieraniu rośnie w pop-up (a przy zamykaniu wraca do kafla) -->
     <div id="skin" aria-hidden="true" hidden></div>
-
-    <section id="list" aria-label="Project list">
-      <h2>Index</h2>
-      <p class="note" id="ln"></p>
-      <div id="rows"></div>
-    </section>
-
-    <div id="boot">
-      <div class="bm" aria-hidden="true">KK</div>
-      <div class="mono" id="bp">Calibrating lens 0%</div>
-    </div>
 
     <!-- Kursor myszy (krzyżyk) -->
     <div id="cursor" class="off" aria-hidden="true"><i></i></div>

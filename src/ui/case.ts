@@ -79,7 +79,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     const heroSrc = (p.hero && p.files[p.hero.file]) || p.cover
     if (heroSrc) used.add(heroSrc)
     const heroLabel = !heroSrc && import.meta.env.DEV ? `<span class="fn">${esc(p.hero?.file ?? 'cover.jpg')}</span>` : ''
-    const hero = `<figure class="chero" style="--c:${tileColor(i)}">${
+    const hero = `<figure class="chero" style="--c:${tileColor()}">${
       heroSrc ? `<img src="${esc(heroSrc)}" alt="${esc(p.hero?.caption ?? p.title)}" decoding="async">` : heroLabel
     }</figure>`
 
@@ -101,12 +101,13 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       return import.meta.env.DEV ? `<figure class="miss ${cls}"><div>${esc(im.file)}</div>${cap}</figure>` : ''
     }
 
-    // Sekcje. Zwykła: tekst po lewej (przyklejony przy przewijaniu), grafiki po prawej;
-    // bez grafik jej lista jest po prawej jako kafelki. Bento: tekst u góry, pod nim mozaika na całą szerokość.
-    // Z plakatem: plakat rozkłada się na warstwy przy przewijaniu (src/ui/poster.ts).
+    // Sekcje. Zwykła: tekst po lewej (przyklejony przy przewijaniu), grafiki po prawej.
+    // Bez grafik: lista jako kafelki w jednym rzędzie na całą szerokość, a sam tekst: nagłówek po lewej, akapity po prawej.
+    // Bento: tekst u góry, pod nim mozaika na całą szerokość. Z plakatem: plakat rozkłada się na warstwy (src/ui/poster.ts).
     const section = (s: Section, num: number) => {
       const list = s.list?.length ? s.list.map(point).join('') : ''
-      const head = `<h3><span>${pad(num)}</span> ${esc(s.title)}</h3>${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ''}${paras(s.text)}`
+      const title = `<h3><span>${pad(num)}</span> ${esc(s.title)}</h3>${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ''}`
+      const head = title + paras(s.text)
       if (s.poster) {
         const xp = posterHtml(s.poster, p.files, head, (list ? `<ul class="pts">${list}</ul>` : '') + paras(s.outro), p.title)
         xp.used.forEach((u) => used.add(u))
@@ -118,9 +119,14 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         return `<section class="sec bento-sec"><div class="st">${text}</div><div class="bento">${tiles}</div></section>`
       }
       const imgs = (s.images ?? []).map(img).join('')
-      const left = `${head}${imgs && list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
-      const right = imgs || (list ? `<ul class="cards">${list}</ul>` : '')
-      return `<section class="sec"><div class="st">${left}</div><div class="sm">${right}</div></section>`
+      if (!imgs && list) {
+        return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards">${list}</ul></section>`
+      }
+      if (!imgs) {
+        return `<section class="sec text-sec"><div class="st">${title}</div><div class="sm">${paras(s.text)}${paras(s.outro)}</div></section>`
+      }
+      const left = `${head}${list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
+      return `<section class="sec"><div class="st">${left}</div><div class="sm">${imgs}</div></section>`
     }
 
     // na stronie (nie w dev) pomijamy sekcje, z których nic by nie zostało, np. „On site” bez wgranych zdjęć
@@ -148,7 +154,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     const end =
       n > 1
         ? `<button data-go="next"><small>Next project</small><span>${esc(next.title)} →</span></button>`
-        : `<button data-close><small>That’s all for now</small><span>Back to the grid ↩</span></button>`
+        : `<button data-close><small>That’s all for now</small><span>Back to work ↩</span></button>`
 
     return (
       `<div class="cbar"><p class="meta"><b>${pad(i + 1)}/${pad(n)}</b>${esc(meta)}</p>` +
@@ -177,7 +183,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   /** Skórka wygląda jak kafel: okładka albo kolor kafla. */
   function dressSkin(i: number) {
     const p = projects[i]!
-    skin.style.backgroundColor = tileColor(i)
+    skin.style.backgroundColor = tileColor()
     skin.style.backgroundImage = p.cover ? `url("${p.cover}")` : 'none'
   }
 

@@ -31,13 +31,6 @@ export const project = {
         'The logo and colours carried over each year, but layouts, graphics and type were reinvented every time, because nobody had written the identity down. Last year’s prints also came out too dark to read. I knew where things broke, partly because I’d broken some of them myself 🤓.',
         'So I kept the logo, palette and display fonts, merged the strongest parts of 2024 and 2025, pushed the cyberpunk look further and documented it all in a brand book for the next team.',
       ],
-      layout: 'bento',
-      images: [
-        { file: 'brandbook-colour.webp', caption: 'Brand book · colour' },
-        { file: 'brandbook-type.webp', caption: 'Brand book · type' },
-        { file: 'brandbook-icons.webp', caption: 'Brand book · icons' },
-        { file: 'brandbook-assets.webp', caption: 'Brand book · assets' },
-      ],
     },
     {
       title: 'Visual system',

@@ -1,5 +1,4 @@
-// Linijka pod menu. W siatce podziałka jest wygięta tą samą soczewką co scena,
-// w hero wybrzusza się pod kursorem jak znaki ASCII.
+// Linijka na górnej krawędzi siatki. Podziałka jest wygięta tą samą soczewką co scena.
 //
 // Żeby nic nie skakało w ruchu:
 // - każda kreska i podpis jest przypięty do stałego miejsca w świecie (co 20 px świata),
@@ -10,14 +9,6 @@
 import { lensScale, type Camera } from '../grid/math'
 import { alpha, fonts, token } from '../lib/tokens'
 
-export interface RulerState {
-  hero: boolean
-  cursorX: number
-  radius: number
-  cam: Camera | null
-}
-
-const FLAT: Camera = { ox: 0, oy: 0, z: 1, k: 0 }
 const H = 22
 const STEP = 20 // kreska co 20 px świata, co piąta (100) dłuższa
 const TICK_GAP = [3, 6] // kreski gasną, gdy są bliżej niż 6 px, i znikają poniżej 3 px
@@ -56,27 +47,14 @@ export function createRuler(canvas: HTMLCanvasElement) {
       world = new Float64Array(Math.ceil(vw) + 2)
     },
 
-    draw(st: RulerState) {
+    draw(cam: Camera) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, vw, H)
       g.globalAlpha = 1
       g.fillStyle = base
       g.fillRect(0, 0, vw, 1)
 
-      if (st.hero) {
-        const mx = st.cursorX < 0 ? vw / 2 : st.cursorX, R = st.radius * 1.3
-        for (let i = 0; i * STEP <= vw + STEP; i++) {
-          const dx = i * STEP - mx, u = Math.max(0, 1 - Math.abs(dx) / R), major = i % 5 === 0
-          g.fillStyle = major ? big : small
-          g.fillRect(snap(mx + dx * (1 + 0.5 * u * u)), 1, 1, major ? 9 : 5)
-        }
-        g.fillStyle = accent
-        g.fillRect(snap(mx), 1, 1, 14)
-        return
-      }
-
       // 1. Dla każdego piksela linijki: gdzie w świecie wypada (przez soczewkę).
-      const cam = st.cam ?? FLAT
       const s = 0.5 * Math.min(vw, vh)
       for (let x = 0; x < world.length; x++) {
         const px = (x - vw / 2) / s

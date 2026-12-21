@@ -95,20 +95,6 @@ export function cellOfProject(i: number, l: Layout): Cell {
   return cellOf(k % l.cols, Math.floor(k / l.cols), l)
 }
 
-/** Projekt najbliższy punktowi świata (do stopki „In frame”). */
-export function closest(wx: number, wy: number, l: Layout): Cell {
-  let best = cellOfProject(0, l), bd = Infinity
-  for (let i = 0; i < l.n; i++) {
-    const c = cellOfProject(i, l)
-    const d = (c.x - wx) ** 2 + (c.y - wy) ** 2
-    if (d < bd) {
-      bd = d
-      best = c
-    }
-  }
-  return best
-}
-
 /** Gdzie może stać środek kadru: od środka pierwszego do środka ostatniego kafla w każdą stronę. */
 export function bounds(l: Layout) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
@@ -142,20 +128,50 @@ export function toScreen(wx: number, wy: number, vw: number, vh: number, cam: Ca
   return [qx * r * s + vw / 2, -qy * r * s + vh / 2]
 }
 
-/** Punkt ekranu → kafel pod nim (odwrotność tego, co rysuje shader). null = przerwa albo pusto. */
-export function pick(mx: number, my: number, vw: number, vh: number, cam: Camera, l: Layout): Cell | null {
+/** Punkt ekranu → punkt świata (to samo, co liczy shader dla piksela). */
+export function toWorld(mx: number, my: number, vw: number, vh: number, cam: Camera): [number, number] {
   const s = 0.5 * Math.min(vw, vh)
   const px = (mx - vw / 2) / s
   const py = -(my - vh / 2) / s
   const f = lensScale(px * px + py * py, cam.k)
-  const wx = (px * f * s) / cam.z + cam.ox
-  const wy0 = (-py * f * s) / cam.z + cam.oy
-  const cx = Math.floor(wx / l.cw)
-  const wy = wy0 + shift(cx, l)
-  const cy = Math.floor(wy / l.ch)
-  const lx = wx - cx * l.cw
-  const ly = wy - cy * l.ch
-  if (lx < l.gp || lx > l.cw - l.gp || ly < l.gp || ly > l.ch - l.gp) return null
-  const c = cellOf(cx, cy, l)
-  return c.i < 0 ? null : c
+  return [(px * f * s) / cam.z + cam.ox, (-py * f * s) / cam.z + cam.oy]
+}
+
+// ===== Lista na tej samej siatce =====
+// Każdy projekt to prostokąt w świecie: w widoku siatki kafel, w widoku listy wiersz.
+// Przełączenie widoku płynnie przesuwa każdy prostokąt z jednego miejsca w drugie.
+
+/** Prostokąt w świecie: [lewo, góra, prawo, dół]. */
+export type Box = [number, number, number, number]
+
+export interface ListLayout {
+  cx: number // środek listy w poziomie (świat)
+  top: number // górna krawędź pierwszego wiersza
+  w: number // szerokość wiersza
+  h: number // wysokość wiersza
+}
+
+/** Kafel projektu i (razem z podpisem pod obrazkiem). */
+export function tileBox(i: number, l: Layout): Box {
+  const c = cellOfProject(i, l)
+  const hw = l.cw / 2 - l.gp, hh = l.ch / 2 - l.gp
+  return [c.x - hw, c.y - hh, c.x + hw, c.y + hh]
+}
+
+/** Wiersz projektu i na liście. */
+export const rowBox = (i: number, L: ListLayout): Box => [L.cx - L.w / 2, L.top + i * L.h, L.cx + L.w / 2, L.top + (i + 1) * L.h]
+
+/** Płynny start i koniec (0–1 → 0–1). */
+export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+/** O ile później rusza każdy kolejny projekt przy zmianie widoku (część całego przejścia). */
+export const STAGGER = 0.5
+
+/**
+ * Ile projekt i jest już wierszem listy (0 = kafel, 1 = wiersz), gdy całe przejście jest w punkcie m.
+ * Kolejne projekty ruszają odrobinę później, więc lista „spływa” z góry na dół. Ten sam wzór jest w shaderze.
+ */
+export function morphOf(m: number, i: number, n: number): number {
+  const t = Math.max(0, Math.min(1, m * (1 + STAGGER) - (STAGGER * i) / Math.max(1, n - 1)))
+  return easeInOut(t)
 }

@@ -1,5 +1,5 @@
 // Canvas i WebGL nie widzą zmiennych CSS, więc czytamy je stąd.
-// Dzięki temu zmiana tokenu w style.css zmienia też kolory siatki, ASCII i linijki.
+// Dzięki temu zmiana tokenu w style.css zmienia też kolory siatki, imienia w hero i linijki.
 
 export const token = (name: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim()

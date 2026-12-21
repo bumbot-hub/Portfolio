@@ -6,6 +6,7 @@
   --dim: #8f8f8a;                   /* tekst drugoplanowy, podpisy */
   --line: rgba(236, 235, 230, .14); /* linie i ramki */
   --accent: #c8ff3a;                /* akcent marki */
+  --tile: #232326;                  /* kafel projektu bez okładki (cover.*) */
 
   /* Fonty */
   --font-sans: 'Geist Variable', system-ui, sans-serif;

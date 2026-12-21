@@ -21,7 +21,7 @@ export const project = {
 } satisfies ProjectMeta
 ```
 
-Projekt sam pojawi się w siatce, w Indeksie i jako pop-up po kliknięciu kafla. Kolejność: najpierw `order` (1, 2, 3…), potem od najnowszego. Projekt 01 stoi na środku siatki i od niego startuje kamera, a kolejne układają się wokół niego, coraz dalej od środka. Kodu nie trzeba ruszać. Każdy projekt ma też własny link: adres strony + `#nazwa-folderu`, np. `…/#hotb26`. Projekt bez `cover.jpg` dostaje w siatce kolorowy kafel.
+Projekt sam pojawi się w sekcji Work (w siatce i na liście) i jako pop-up po kliknięciu. Kolejność: najpierw `order` (1, 2, 3…), potem od najnowszego. Projekt 01 stoi na środku siatki i od niego startuje kamera, a kolejne układają się wokół niego, coraz dalej od środka. Kodu nie trzeba ruszać. Każdy projekt ma też własny link: adres strony + `#nazwa-folderu`, np. `…/#hotb26`. Projekt bez `cover.jpg` dostaje szary kafel (kolor zmienisz tokenem `--tile` w `src/style.css`).
 
 ## Pełne case study
 
@@ -43,7 +43,7 @@ Pełny przykład jest w `projects/hotb26/project.ts`. Wszystkie pola poniżej s�
   ],
 ```
 
-W pop-upie tekst sekcji jest po lewej, a jej `images` po prawej. Sekcja bez obrazków pokazuje swoją `list` po prawej jako kafelki. Obrazki z folderu, których nie użyjesz nigdzie, pokażą się na końcu w sekcji „More”, w kolejności nazw. Jeśli wpiszesz plik, którego jeszcze nie ma, podczas pracy (`npm run dev`) zobaczysz w tym miejscu przerywaną ramkę z jego nazwą. Na opublikowanej stronie po prostu go nie będzie.
+W pop-upie tekst sekcji jest po lewej, a jej `images` po prawej. Sekcja bez obrazków, ale z `list`, pokazuje punkty jako kafelki w jednym rzędzie na całą szerokość (na telefonie jeden pod drugim). Sekcja z samym tekstem ma tytuł i `lead` po lewej, a akapity po prawej. Obrazki z folderu, których nie użyjesz nigdzie, pokażą się na końcu w sekcji „More”, w kolejności nazw. Jeśli wpiszesz plik, którego jeszcze nie ma, podczas pracy (`npm run dev`) zobaczysz w tym miejscu przerywaną ramkę z jego nazwą. Na opublikowanej stronie po prostu go nie będzie.
 
 Zamiast `sections` możesz dać samo `body: ['Akapit.', 'Kolejny akapit.']` – wtedy pop-up pokaże akapity po lewej i wszystkie obrazki z folderu po prawej.
 
@@ -79,10 +79,28 @@ poster: {
 
 Pliki warstw eksportuj jako PNG/WebP z przezroczystym tłem, każdy na całym artboardzie plakatu (ten sam rozmiar co plakat), żeby warstwy idealnie na siebie nachodziły. W Figmie: duplikat ramki → ukryj wszystko poza jedną warstwą → eksport. Długość animacji (ile trzeba przewinąć) zmienisz w `.xp` w `src/styles/app.css`, a kąty i przygaszenie w `src/ui/poster.ts`.
 
-## Zdjęcie w hero
+## Teksty i kontakt
 
-Wrzuć `hero.jpg` (albo `.png` / `.webp`) do tego folderu (`src/content/`). Ekran startowy zamieni je w ASCII. Bez tego pliku rysuje się neutralny gradient.
+Wszystkie teksty strony są w `index.html` w głównym folderze: imię i opis w hero, menu, About, Contact i stopka. Strona jest po angielsku.
 
-## Teksty
+- **Mail** występuje w trzech miejscach: w pasku u góry (`class="mail"`), w sekcji Contact (link i `data-copy` przycisku Copy). Zmieniając go, popraw wszystkie trzy.
+- **LinkedIn i GitHub:** wpisz adres w `href` linku w sekcji Contact. Link z pustym `href=""` jest ukryty.
+- **Zdjęcie w About:** w `index.html` przy sekcji About jest komentarz, gdzie je wstawić (plik do folderu `public/`).
 
-Wszystkie teksty (imię, opis, menu) są w `index.html` w głównym folderze. Strona jest po angielsku. About i Contact są na razie wyłączone (`disabled`) w menu.
+## Jak działa strona (hero → Work → About)
+
+Strona to trzy warstwy jedna na drugiej, a nie jeden długi dokument:
+
+1. **Hero** z imieniem. Kółko w dół, przycisk View work albo przesunięcie palcem w górę otwiera „dziurę” soczewki, przez którą widać siatkę.
+2. **Work** na cały ekran. Kółko i przeciąganie przesuwają kamerę po projektach. Kiedy kamera stoi już przy górnym brzegu, a kółko dalej pcha w górę, pojawia się podpowiedź „↑ Home” z paskiem postępu i po chwili wracamy do hero. Tak samo na dole: „↓ About”.
+3. **Reszta** (About, Contact, stopka) przewija się zwyczajnie. Kółko w górę na samej górze About wraca do Work.
+
+Przełącznik ▦ / ☰ zmienia siatkę na listę i z powrotem. Lista leży na tej samej siatce: kafle kurczą się do miniatur i układają w wiersze. Na komputerze Work startuje od siatki, na telefonie od listy. Bez WebGL (stara przeglądarka) zostaje zwykła lista z miniaturami.
+
+Co łatwo zmienić (w `src/grid/grid.ts`, na górze pliku):
+
+- `PUSH`: ile trzeba „przepchnąć” kółkiem za brzeg, żeby przejść dalej (`PULL` to samo dla przeciągania palcem),
+- `LIST_LENS`: siła soczewki na liście (`BASE_LENS` na siatce),
+- `MORPH_MS`: długość przejścia siatka ↔ lista.
+
+Wygląd wierszy listy (rozmiar tytułu, miniatury) jest w `buildRows` w `src/grid/atlas.ts`.

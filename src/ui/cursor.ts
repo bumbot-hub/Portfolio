@@ -29,7 +29,7 @@ export function createCursor(el: HTMLElement) {
     inside = false
   })
 
-  // własna pętla, bo kursor ma działać od pierwszej chwili, także na ekranie ładowania
+  // własna pętla, bo kursor ma działać od pierwszej chwili, zanim wczyta się reszta strony
   const frame = () => {
     if (x !== drawnX || y !== drawnY) {
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`

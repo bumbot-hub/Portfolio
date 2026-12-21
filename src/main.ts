@@ -4,7 +4,4 @@ import './style.css'
 import './styles/app.css'
 import { start } from './app'
 
-start().catch((err: unknown) => {
-  console.error(err)
-  document.getElementById('boot')?.classList.add('off')
-})
+start().catch((err: unknown) => console.error(err))

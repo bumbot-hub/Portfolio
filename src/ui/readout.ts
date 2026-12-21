@@ -1,43 +1,33 @@
-// Stopka „W kadrze” i etykieta projektu pod kursorem.
+// Etykieta projektu pod kursorem w siatce (tytuł, kategoria, rok).
 
 import type { Project } from '../data/types'
 import { $ } from '../lib/dom'
-import { scramble } from '../lib/scramble'
 
-export function createReadout(projects: Project[]) {
-  const index = $('fi'), name = $('fn'), meta = $('fc'), tag = $('tag')
-  const tagTitle = tag.querySelector('b')!, tagMeta = tag.querySelector('span')!
-  const total = projects.length
-  let tagFor = -1, tagShown = false
+export function createTag(projects: Project[]) {
+  const tag = $('tag')
+  const title = tag.querySelector('b')!, meta = tag.querySelector('span')!
+  let shownFor = -1, shown = false
 
   return {
-    focus(i: number) {
-      const p = projects[i]
-      if (!p) return
-      index.textContent = `${String(i + 1).padStart(2, '0')}/${String(total).padStart(2, '0')}`
-      scramble(name, p.title)
-      meta.textContent = `${p.category} · ${p.year}`
-    },
-
     hover(i: number | null, x: number, y: number) {
       const p = i === null ? undefined : projects[i]
       if (!p || i === null) {
-        if (tagShown) {
+        if (shown) {
           tag.style.opacity = '0'
-          tagShown = false
+          shown = false
         }
         return
       }
-      if (i !== tagFor) {
-        tagFor = i
-        tagTitle.textContent = p.title
-        tagMeta.textContent = `${p.category} · ${p.year}`
+      if (i !== shownFor) {
+        shownFor = i
+        title.textContent = p.title
+        meta.textContent = `${p.category} · ${p.year}`
       }
       const w = tag.offsetWidth
       tag.style.transform = `translate(${Math.min(x + 16, innerWidth - w - 8)}px, ${Math.min(y + 18, innerHeight - 60)}px)`
-      if (!tagShown) {
+      if (!shown) {
         tag.style.opacity = '1'
-        tagShown = true
+        shown = true
       }
     },
   }
