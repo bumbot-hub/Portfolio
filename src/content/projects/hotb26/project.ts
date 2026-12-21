@@ -1,6 +1,6 @@
 // Heroes of the Brain 2026: skrócona wersja case study z hotb26_opis.txt (pełny tekst zostaje w tamtym pliku).
 // Grafiki (.webp) i animacja plakatu pochodzą ze starej strony (branche old-version i feat/fullscreen-home).
-// cover.webp to na razie kopia plakatu A3; podmień, jeśli kafel w siatce ma pokazywać coś innego.
+// cover.webp to key visual 16:9 (mockup plakatu w gablocie): ta sama grafika jest kaflem w siatce i banerem pop-upu.
 // Zasada: grafika najpierw, tekst krótko, obrazek mniej więcej co ekran.
 //
 // Obrazki wrzuć do tego folderu pod nazwami z `file:` poniżej (cover.* to kafel w siatce).
@@ -14,7 +14,6 @@ export const project = {
   client: 'KN Neuron',
   tags: ['Art direction', 'Brand identity', 'Print'],
   order: 1, // projekt 01 stoi na środku siatki
-  hero: { file: 'poster-screen.webp', caption: 'Key visual, screen version' },
   summary:
     'The third edition of a 24-hour brain–computer interface hackathon, and the first with a complete, documented identity. I led five designers through every piece, from social templates to stickers, badges and print.',
   facts: [
@@ -59,17 +58,17 @@ export const project = {
       lead: 'From file to the real world.',
       layout: 'bento',
       images: [
-        { file: 'poster-a3.webp', caption: 'Poster A3', size: 'tall' },
+        // bez plakatu: on jest już w banerze i w sekcji wyżej. 4 + 2 + 2 + 2 + 6 × 1 = 16 pól = dwa pełne bloki
         { file: 'social-save-the-date.webp', caption: 'Save the date', size: 'big' },
         { file: 'rollup.webp', caption: 'Roll-up', size: 'tall' },
-        { file: 'social-post-1.webp', caption: 'Social post' },
         { file: 'badge.webp', caption: 'ID badge', size: 'tall' },
         { file: 'social-story.webp', caption: 'Story', size: 'tall' },
+        { file: 'social-post-1.webp', caption: 'Social post' },
         { file: 'social-post-2.webp', caption: 'Social post' },
-        { file: 'sticker-1.webp', caption: 'Sticker 1/4', size: 'wide', fit: 'contain' },
+        { file: 'sticker-1.webp', caption: 'Sticker 1/4', fit: 'contain' },
         { file: 'sticker-2.webp', caption: 'Sticker 2/4', fit: 'contain' },
         { file: 'sticker-3.webp', caption: 'Sticker 3/4', fit: 'contain' },
-        { file: 'sticker-4.webp', caption: 'Sticker 4/4', size: 'wide', fit: 'contain' },
+        { file: 'sticker-4.webp', caption: 'Sticker 4/4', fit: 'contain' },
       ],
     },
     {
