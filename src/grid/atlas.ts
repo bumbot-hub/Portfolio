@@ -7,8 +7,8 @@ import type { Project } from '../data/types'
 import { loadImage } from '../lib/dom'
 import { alpha, fonts, token } from '../lib/tokens'
 
-/** Kafel w atlasie: obrazek 512×600 i 80 px podpisu pod spodem. */
-export const TILE = { w: 512, h: 680, img: 600 } as const
+/** Kafel w atlasie: obrazek 768×432 (16:9) i 120 px podpisu pod spodem. */
+export const TILE = { w: 768, h: 552, img: 432 } as const
 
 /**
  * Wiersz listy w atlasie. Szeroki na komputer, wąski (wyższy względem szerokości) na telefon.
@@ -16,8 +16,8 @@ export const TILE = { w: 512, h: 680, img: 600 } as const
  */
 const ROW_WIDE = { w: 1536, h: 192 }
 const ROW_NARROW = { w: 768, h: 192 }
-const THUMB = [0, 14, 140, 178] as const // [x0, y0, x1, y1] w pikselach wiersza
-const TEXT_X = 176 // gdzie zaczyna się tekst
+const THUMB = [0, 30, 234, 162] as const // [x0, y0, x1, y1] w pikselach wiersza (16:9 jak kafel)
+const TEXT_X = 266 // gdzie zaczyna się tekst
 
 export interface Atlas {
   canvas: HTMLCanvasElement
@@ -76,8 +76,8 @@ export async function buildAtlas(projects: Project[], maxSize: number): Promise<
   tile.height = TILE.h
   const tg = tile.getContext('2d')!
   const thumb = document.createElement('canvas')
-  thumb.width = 96
-  thumb.height = 112
+  thumb.width = 128
+  thumb.height = 72
   const thg = thumb.getContext('2d')!
 
   const f = fonts(), bg = token('--bg'), ink = token('--ink'), dim = token('--dim')
@@ -99,20 +99,20 @@ export async function buildAtlas(projects: Project[], maxSize: number): Promise<
 
     // podpis pod obrazkiem
     tg.textAlign = 'left'
-    tg.font = `600 28px ${f.sans}`
+    tg.font = `600 42px ${f.sans}`
     tg.fillStyle = ink
-    tg.fillText(p.title, 4, TILE.img + 38)
-    tg.font = `500 20px ${f.mono}`
+    tg.fillText(p.title, 6, TILE.img + 57)
+    tg.font = `500 30px ${f.mono}`
     tg.fillStyle = dim
-    tg.fillText(p.category, 4, TILE.img + 68)
+    tg.fillText(p.category, 6, TILE.img + 102)
     tg.textAlign = 'right'
-    tg.fillText(String(p.year), TILE.w - 4, TILE.img + 38)
+    tg.fillText(String(p.year), TILE.w - 6, TILE.img + 57)
 
     ag.drawImage(tile, (i % cols) * tileW, Math.floor(i / cols) * tileH, tileW, tileH)
 
     if (p.cover && img) thumbs.push(p.cover)
     else {
-      thg.drawImage(tile, 0, 0, TILE.w, TILE.img, 0, 0, 96, 112)
+      thg.drawImage(tile, 0, 0, TILE.w, TILE.img, 0, 0, 128, 72)
       thumbs.push(thumb.toDataURL('image/jpeg', 0.8))
     }
   })
@@ -158,7 +158,7 @@ export function buildRows(projects: Project[], images: (HTMLImageElement | null)
     g.textBaseline = 'alphabetic'
     g.textAlign = 'left'
     g.fillStyle = ink
-    g.font = `600 ${wide ? 50 : 41}px ${f.sans}`
+    g.font = `600 ${wide ? 50 : 36}px ${f.sans}`
     g.fillText(fit(g, p.title, right - TEXT_X - (wide ? 120 : 0)), TEXT_X, 88)
     g.fillStyle = dim
     g.font = `400 ${wide ? 28 : 26}px ${f.sans}`

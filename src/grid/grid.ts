@@ -57,8 +57,8 @@ export interface Grid {
   /** Czy kamera stoi przy górnym (-1) albo dolnym (1) brzegu. */
   atEdge(dir: -1 | 1): boolean
   open(i: number): void
-  /** Ustaw kamerę od razu na projekcie i (bez otwierania). */
-  focusOn(i: number): void
+  /** Ustaw kamerę na projekcie i (bez otwierania). fly: kamera dolatuje płynnie zamiast skoku. */
+  focusOn(i: number, fly?: boolean): void
   /** Otwórz projekt najbliżej środka kadru (Enter na siatce). */
   openCenter(): void
   /** Gdzie w oknie jest teraz obrazek projektu i (z tego „wyrasta” pop-up). */
@@ -324,7 +324,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       canvas.width = Math.round(vw * dpr)
       canvas.height = Math.round(vh * dpr)
       const was = layout.cw, wasList = { ...list }
-      layout.cw = Math.max(210, Math.min(360, Math.min(vw, vh) * 0.42))
+      layout.cw = Math.max(260, Math.min(540, Math.min(vw, vh) * 0.62)) // kafle 16:9: szersze niż wysokie
       layout.gp = layout.cw * GAP
       layout.ch = layout.cw * CELL_RATIO
       renderer.resize(canvas.width, canvas.height)
@@ -570,9 +570,15 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       if (i >= 0 && i < n) openIdx(i)
     },
 
-    focusOn(i) {
+    focusOn(i, fly) {
       if (!sized) {
         first = i // jeszcze nie znamy rozmiaru kadru: ustawimy kamerę przy pierwszym resize
+        return
+      }
+      if (fly && !red) {
+        ;[s.tox, s.toy] = aim(i, s.view)
+        s.vx = s.vy = s.qx = s.qy = 0
+        s.fly = true
         return
       }
       ;[cam.ox, cam.oy] = aim(i, s.view)

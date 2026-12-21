@@ -1,14 +1,13 @@
 // Dyrygent: składa moduły w stronę i pilnuje trybów. Strona ma trzy warstwy jedna na drugiej:
-//   hero (imię z soczewką) → Work (siatka albo lista na cały ekran) → reszta (About, Contact, stopka).
-// Z hero do reszty przechodzi się „dziurą” soczewki, która otwiera się od kursora; Work i reszta
-// przesuwają się jak zwykła strona. W Work kółko przesuwa projekty, a przepchnięcie kamery za górny
+//   hero (główne zdanie z soczewką) → Work (siatka albo lista na cały ekran) → reszta (About, Contact, stopka).
+// Między warstwami przechodzi się przesunięciem jak w sliderze: hero odjeżdża w górę, a Work wjeżdża
+// od dołu i kamera dojeżdża na środek siatki (projekt 01). Work i reszta przesuwają się tak samo. W Work kółko przesuwa projekty, a przepchnięcie kamery za górny
 // brzeg wraca do hero, za dolny prowadzi do About. Z góry About kółkiem w górę wraca się do Work.
 // Tu jest też pop-up projektu z linkami #projekt, pasek u góry i klawiatura.
 
 import { projects } from './data/projects'
 import { buildAtlas, buildRows } from './grid/atlas'
 import { createGrid, type Grid, type Rect, type View } from './grid/grid'
-import { easeInOut } from './grid/math'
 import { createNameLens, type NameLens } from './hero/name-lens'
 import { $ } from './lib/dom'
 import { reducedMotion as red } from './lib/motion'
@@ -23,8 +22,6 @@ import { createRuler } from './ui/ruler'
 type Mode = 'hero' | 'work' | 'rest'
 type Point = { x: number; y: number }
 
-/** Na wąskim ekranie Work startuje od listy (w siatce podpisy kafli są tam za małe). */
-const narrow = matchMedia('(max-width: 820px)')
 /** Wiersze listy w układzie szerokim (rok osobno) albo wąskim. */
 const wideRows = () => innerWidth >= 760
 
@@ -42,25 +39,6 @@ const inView = (r: Rect) => r.y + r.h > 0 && r.y < innerHeight && r.x + r.w > 0 
 
 /** Kółko w pikselach (Firefox potrafi podawać je w liniach albo stronach). */
 const wheelPx = (e: WheelEvent) => e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1)
-
-/** Animacja w ms: step dostaje postęp 0–1. Przy ograniczeniu ruchu od razu koniec. */
-function tween(ms: number, step: (t: number) => void): Promise<void> {
-  return new Promise((resolve) => {
-    if (red) {
-      step(1)
-      resolve()
-      return
-    }
-    const t0 = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - t0) / ms)
-      step(t)
-      if (t < 1) requestAnimationFrame(tick)
-      else resolve()
-    }
-    requestAnimationFrame(tick)
-  })
-}
 
 // ===== Podpowiedź „przepchnij dalej” (↑ Home / ↓ About / ↑ Work) =====
 function createPull() {
@@ -201,7 +179,7 @@ export async function start(): Promise<void> {
     new ResizeObserver(() => nl.layout()).observe($('hn'))
   }
 
-  const heroEl = $('top'), workEl = $('work'), restEl = $('rest'), ring = $('ring')
+  const heroEl = $('top'), workEl = $('work'), restEl = $('rest')
   const canvas = $<HTMLCanvasElement>('gl'), stage = $('stage'), rowsEl = $('rows'), hint = $('hint')
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
   const maxTex = gl ? Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) : 2048
@@ -229,7 +207,7 @@ export async function start(): Promise<void> {
         exit: (dir) => void goTo(dir < 0 ? 'hero' : 'rest'),
         pull: (dir, p) => pullUI.set(dir, p),
       })
-      grid.hold(true) // na starcie siatka czeka pod hero: oddalona i mocno wygięta
+      grid.release(true) // zwykły widok od razu (bez wygięcia „pod hero”)
     }
   } catch (err) {
     console.error(err)
@@ -274,7 +252,7 @@ export async function start(): Promise<void> {
   }
   new ResizeObserver(() => measure()).observe(stage)
   measure()
-  setView(grid && !narrow.matches ? 'grid' : 'list')
+  setView('grid') // zawsze od siatki, też na telefonie; lista jest pod ☰
 
   // ===== Tryby i przejścia =====
   let mode: Mode = 'hero'
@@ -329,26 +307,25 @@ export async function start(): Promise<void> {
     restEl.scrollTo({ top: el ? Math.max(0, el.offsetTop - bar) : 0, behavior: smooth && !red ? 'smooth' : 'instant' })
   }
 
-  /** Dziura soczewki w hero: otwiera się (open) albo zamyka wokół punktu x, y. */
-  async function hole(open: boolean, at: Point) {
-    const R = Math.hypot(Math.max(at.x, innerWidth - at.x), Math.max(at.y, innerHeight - at.y)) + 60
-    heroEl.style.setProperty('--hx', `${at.x}px`)
-    heroEl.style.setProperty('--hy', `${at.y}px`)
+  /** Hero odjeżdża w górę, a od dołu wjeżdża pod nim Work albo reszta strony (down), albo odwrotnie. */
+  async function slideHero(down: boolean, other: HTMLElement) {
+    // przesunięcie o wysokość pod paskiem: dolna krawędź hero i górna krawędź Work stykają się przez cały ruch
+    const h = innerHeight - workEl.offsetTop
     heroEl.classList.remove('gone')
-    heroEl.classList.add('holed')
-    await tween(open ? 1100 : 900, (t) => {
-      const e = easeInOut(t)
-      const r = -60 + (open ? e : 1 - e) * (R + 60) // od -60: na starcie dziury w ogóle nie widać
-      heroEl.style.setProperty('--r', `${r}px`)
-      const rr = Math.max(0, r + 24) // brzeg soczewki: cienki pierścień w środku miękkiej krawędzi
-      Object.assign(ring.style, {
-        width: `${rr * 2}px`,
-        height: `${rr * 2}px`,
-        transform: `translate(${at.x - rr}px, ${at.y - rr}px)`,
-        opacity: String(Math.sin(Math.PI * t) * 0.9),
-      })
-    })
-    ring.style.opacity = '0'
+    const opts: KeyframeAnimationOptions = { duration: red ? 1 : 900, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }
+    const away = `translateY(${-h}px)`
+    const a = heroEl.animate([{ transform: down ? 'none' : away }, { transform: down ? away : 'none' }], opts)
+    // Work jedzie razem z hero (jak slajdy), reszta strony tylko lekko podjeżdża i się rozjaśnia
+    const toWork = other === workEl
+    const below = toWork ? [{ transform: `translateY(${h}px)` }, { transform: 'none' }] : [{ transform: 'translateY(14vh)', opacity: 0.3 }, { transform: 'none', opacity: 1 }]
+    const b = other.animate(down ? below : [...below].reverse(), opts)
+    if (toWork) restEl.style.visibility = 'hidden' // About leży pod spodem: nie może mignąć
+    await Promise.all([a.finished, b.finished])
+    return () => {
+      a.cancel()
+      b.cancel()
+      restEl.style.visibility = ''
+    }
   }
 
   /** Work odjeżdża w górę i odsłania resztę (down) albo zjeżdża z góry i ją zasłania. */
@@ -373,8 +350,8 @@ export async function start(): Promise<void> {
     }
   }
 
-  /** Przejdź do trybu next. at: skąd ma się otworzyć dziura w hero; anchor: sekcja reszty strony. */
-  async function goTo(next: Mode, at?: Point | null, anchor?: string) {
+  /** Przejdź do trybu next. anchor: sekcja reszty strony (about, contact). */
+  async function goTo(next: Mode, anchor?: string) {
     if (busy || caseView.isOpen) return
     if (next === mode) {
       if (next === 'rest' && anchor) scrollRest(anchor, true)
@@ -382,27 +359,26 @@ export async function start(): Promise<void> {
     }
     busy = true
     const prev = mode
-    const p = at ?? { x: innerWidth / 2, y: innerHeight / 2 }
     tag.hover(null, 0, 0)
     pullUI.clear()
     let done: (() => void) | null = null
 
     if (next === 'rest') scrollRest(anchor ?? null, false)
     if (prev === 'hero') {
-      // pod hero czeka Work albo reszta strony; dziura odsłania to, co jest pod spodem
+      // pod hero czeka Work albo reszta strony; hero odjeżdża w górę, a ona wjeżdża od dołu
       workEl.classList.toggle('up', next === 'rest')
       if (next === 'work') {
-        grid?.focusOn(0) // zawsze zaczynamy od projektu 01
-        grid?.release()
+        // kamera startuje przy górnym brzegu i w trakcie przesunięcia dojeżdża na środek, do projektu 01
+        grid?.arrive(-1)
+        grid?.focusOn(0, true)
+        rowsEl.scrollTop = 0
         gridOn = true
         sync()
       }
-      await hole(true, p)
+      done = await slideHero(true, next === 'work' ? workEl : restEl)
     } else if (next === 'hero') {
       document.body.classList.remove('named')
-      if (prev === 'work') grid?.hold()
-      await hole(false, at ?? { x: innerWidth / 2, y: innerHeight * 0.4 })
-      grid?.hold(true)
+      done = await slideHero(false, prev === 'work' ? workEl : restEl)
     } else if (prev === 'work') {
       done = await slide(true) // Work → reszta
     } else {
@@ -440,7 +416,7 @@ export async function start(): Promise<void> {
       }
       if (mode === 'hero') {
         e.preventDefault()
-        if (wheelPx(e) > 2) void goTo('work', { x: e.clientX, y: e.clientY })
+        if (wheelPx(e) > 2) void goTo('work')
       } else if (mode === 'work') {
         if (grid) {
           e.preventDefault()
@@ -460,7 +436,7 @@ export async function start(): Promise<void> {
     if (e.pointerType !== 'mouse') swipe = { x: e.clientX, y: e.clientY }
   })
   heroEl.addEventListener('pointerup', (e) => {
-    if (swipe && swipe.y - e.clientY > 50) void goTo('work', { x: e.clientX, y: e.clientY })
+    if (swipe && swipe.y - e.clientY > 50) void goTo('work')
     swipe = null
   })
   heroEl.addEventListener('pointercancel', () => (swipe = null))
@@ -470,11 +446,9 @@ export async function start(): Promise<void> {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
     if (!a || caseView.isOpen) return
     const id = a.hash.slice(1)
-    const r = a.getBoundingClientRect()
-    const at = e.detail > 0 ? { x: e.clientX, y: e.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-    if (id === 'top') void goTo('hero', at)
-    else if (id === 'work') void goTo('work', at)
-    else if (id === 'about' || id === 'contact') void goTo('rest', at, id)
+    if (id === 'top') void goTo('hero')
+    else if (id === 'work') void goTo('work')
+    else if (id === 'about' || id === 'contact') void goTo('rest', id)
     else return
     e.preventDefault()
   })

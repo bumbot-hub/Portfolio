@@ -4,7 +4,7 @@
 
 1. Utwórz folder w `projects/`, np. `projects/moj-projekt`. Nazwę pisz małymi literami, bez polskich znaków i spacji.
 2. Wrzuć do niego:
-   - `cover.jpg` (albo `.png` / `.webp`): okładka kafla. Proporcje ok. 6:7, np. 1200 × 1400 px.
+   - `cover.jpg` (albo `.png` / `.webp`): key visual projektu, 16:9, najlepiej 2400 × 1350 px. Ta sama grafika jest kaflem w siatce i dużym obrazkiem na górze pop-upu (kafel „rozjeżdża się” w baner). Kafel pokazuje ją całą; baner na telefonie ucina boki, a na szerokim monitorze trochę góry i dołu, więc ważne rzeczy trzymaj w środku: x 200–2200, y 60–1290.
    - `01.jpg`, `02.jpg`… (opcjonalnie): obrazki do panelu projektu, w kolejności nazw. Dłuższy bok ok. 2000 px.
 3. Dodaj `project.ts`:
 
@@ -29,7 +29,7 @@ Pełny przykład jest w `projects/hotb26/project.ts`. Wszystkie pola poniżej s�
 
 ```ts
   tags: ['Brand identity', 'Print'], // etykiety pod tytułem
-  hero: { file: 'key-visual.jpg' }, // duży obrazek na górze pop-upu (bez niego: cover.*)
+  hero: { file: 'key-visual.jpg' }, // tylko jeśli baner ma być inny niż cover.* (zwykle niepotrzebne)
   facts: [['Role', 'Art Director'], ['Team', '5 designers']], // tabelka z faktami
   sections: [
     {
@@ -81,7 +81,7 @@ Pliki warstw eksportuj jako PNG/WebP z przezroczystym tłem, każdy na całym ar
 
 ## Teksty i kontakt
 
-Wszystkie teksty strony są w `index.html` w głównym folderze: imię i opis w hero, menu, About, Contact i stopka. Strona jest po angielsku.
+Wszystkie teksty strony są w `index.html` w głównym folderze: główne zdanie i linijka pod nim w hero (`id="hn"` i `class="hr"`), imię w pasku, menu, About, Contact i stopka. Strona jest po angielsku.
 
 - **Mail** występuje w trzech miejscach: w pasku u góry (`class="mail"`), w sekcji Contact (link i `data-copy` przycisku Copy). Zmieniając go, popraw wszystkie trzy.
 - **LinkedIn i GitHub:** wpisz adres w `href` linku w sekcji Contact. Link z pustym `href=""` jest ukryty.
@@ -91,11 +91,11 @@ Wszystkie teksty strony są w `index.html` w głównym folderze: imię i opis w 
 
 Strona to trzy warstwy jedna na drugiej, a nie jeden długi dokument:
 
-1. **Hero** z imieniem. Kółko w dół, przycisk View work albo przesunięcie palcem w górę otwiera „dziurę” soczewki, przez którą widać siatkę.
+1. **Hero** z głównym zdaniem (kim jestem i dla kogo). Imię jest tylko w pasku u góry. Kółko w dół, przycisk View work albo przesunięcie palcem w górę przesuwa stronę jak slider: hero odjeżdża w górę, siatka wjeżdża od dołu, a kamera dojeżdża na środek, do projektu 01. Długość przesunięcia: `900` w `slideHero` w `src/app.ts`.
 2. **Work** na cały ekran. Kółko i przeciąganie przesuwają kamerę po projektach. Kiedy kamera stoi już przy górnym brzegu, a kółko dalej pcha w górę, pojawia się podpowiedź „↑ Home” z paskiem postępu i po chwili wracamy do hero. Tak samo na dole: „↓ About”.
 3. **Reszta** (About, Contact, stopka) przewija się zwyczajnie. Kółko w górę na samej górze About wraca do Work.
 
-Przełącznik ▦ / ☰ zmienia siatkę na listę i z powrotem. Lista leży na tej samej siatce: kafle kurczą się do miniatur i układają w wiersze. Na komputerze Work startuje od siatki, na telefonie od listy. Bez WebGL (stara przeglądarka) zostaje zwykła lista z miniaturami.
+Przełącznik ▦ / ☰ zmienia siatkę na listę i z powrotem. Lista leży na tej samej siatce: kafle kurczą się do miniatur i układają w wiersze. Work zawsze startuje od siatki (też na telefonie). Bez WebGL (stara przeglądarka) zostaje zwykła lista z miniaturami.
 
 Co łatwo zmienić (w `src/grid/grid.ts`, na górze pliku):
 

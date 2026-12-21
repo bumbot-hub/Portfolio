@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <!-- Pasek u góry: imię (pojawia się, kiedy nie widać dużego imienia z hero), podstrony i mail -->
+    <!-- Pasek u góry: imię (widać je od początku; to jedyne miejsce z imieniem), podstrony i mail -->
     <header class="bar">
       <a class="nm" id="home" href="#top">Kamil Kula</a>
       <nav aria-label="Menu">
@@ -22,11 +22,11 @@
 
     <!-- Trzy warstwy jedna na drugiej: hero → Work → reszta strony. Przejścia między nimi robi src/app.ts -->
     <main>
-      <!-- Hero: imię z soczewką pod kursorem (src/hero/name-lens.ts) -->
+      <!-- Hero: główne zdanie z soczewką pod kursorem (src/hero/name-lens.ts) i linijka pod nim -->
       <section id="top" class="hero" aria-label="Intro">
         <div class="hx">
-          <h1 class="hn" id="hn">Kamil Kula</h1>
-          <p class="hr">Brand identity designer. Marks, visual systems, posters and key visuals.</p>
+          <h1 class="hn" id="hn">Brand identity designer for tech and neurotech.</h1>
+          <p class="hr">Identities that work on a poster and on a screen.</p>
           <div class="hcta">
             <a class="btn solid" href="#work">View work <span aria-hidden="true">↓</span></a>
             <a class="btn outline" href="#contact">Contact me</a>
@@ -68,7 +68,7 @@
             <!-- Tu możesz dodać zdjęcie: <img class="me" src="…" alt="Kamil Kula"> (plik wrzuć do folderu public/) -->
             <p class="big">I’m Kamil, a brand identity designer. I build visual systems that a whole team can pick up and use: logos, colour, type, templates and the rules that hold them together.</p>
             <p>A lot of my work so far has been for KN Neuron, a student science club, from hackathon identities to app interfaces. I like it best when a brand has to work everywhere at once: on a poster, a sticker, a slide and a phone screen.</p>
-            <p>I also design interfaces and write some code, so I follow a design all the way to the screen, not just to the handoff.</p>
+            <p>I also design interfaces and write some code, so I follow a design all the way to the screen, not just to the handoff. I built this site myself.</p>
             <dl class="ab-facts">
               <div><dt>Focus</dt><dd>Brand identity, visual systems, posters and key visuals, UI</dd></div>
               <div><dt>Tools</dt><dd>Figma, Affinity</dd></div>
@@ -97,8 +97,6 @@
       </div>
     </main>
 
-    <!-- Brzeg soczewki przy przejściu z hero -->
-    <div id="ring" aria-hidden="true"></div>
     <!-- Podpowiedź przy brzegu: „przepchnij dalej, żeby przejść do sąsiedniej sekcji” -->
     <p class="pull up" id="pull-up" aria-hidden="true"><span>↑</span> <b>Home</b><i></i></p>
     <p class="pull dn" id="pull-dn" aria-hidden="true"><span>↓</span> <b>About</b><i></i></p>
