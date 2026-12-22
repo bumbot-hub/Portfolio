@@ -79,6 +79,19 @@ poster: {
 
 Pliki warstw eksportuj jako PNG/WebP z przezroczystym tłem, każdy na całym artboardzie plakatu (ten sam rozmiar co plakat), żeby warstwy idealnie na siebie nachodziły. W Figmie: duplikat ramki → ukryj wszystko poza jedną warstwą → eksport. Długość animacji (ile trzeba przewinąć) zmienisz w `.xp` w `src/styles/app.css`, a kąty i przygaszenie w `src/ui/poster.ts`.
 
+### Przed i po (suwak)
+
+Zamiast obrazków sekcja może mieć `compare`: dwa obrazki nałożone na siebie i suwak, który odsłania jeden albo drugi. Działa myszą, palcem i strzałkami na klawiaturze. Gdy suwak pierwszy raz pojawi się na ekranie, sam przejeżdża w obie strony, żeby było widać, że da się go przesuwać. Tekst sekcji idzie nad nim.
+
+```ts
+compare: {
+  before: { file: 'before.png', caption: 'Before' }, // podpisy są opcjonalne
+  after: { file: 'after.png', caption: 'After' },
+},
+```
+
+Oba pliki eksportuj w tym samym rozmiarze (ten sam ekran przed i po), inaczej „po” zostanie przycięte do proporcji „przed”. Wygląd suwaka zmienisz w `.cmp` w `src/styles/app.css`, a przejazd na start w `src/ui/compare.ts`.
+
 ## Teksty i kontakt
 
 Wszystkie teksty strony są w `index.html` w głównym folderze: główne zdanie i linijka pod nim w hero (`id="hn"` i `class="hr"`), imię w pasku, menu, About, Contact i stopka. Strona jest po angielsku.

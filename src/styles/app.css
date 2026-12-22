@@ -816,12 +816,16 @@ body[data-mode='rest'] .pull.up {
 }
 
 /* duży obrazek na górze (bez pliku: kolor kafla)
-   Zawsze 16:9 jak okładka, więc nic się nie ucina. Limity: najwyżej 78% wysokości ekranu i 1920 px szerokości,
-   a gdy wyjdzie węższy niż strona, stoi na środku. */
+   Szerokość jak strona (najwyżej 1920 px). Wysokość: tyle, żeby na pierwszym ekranie zmieścił się pod nim cały
+   nagłówek (--head mierzy src/ui/case.ts), ale nie mniej niż 42% ekranu i nie więcej niż 16:9.
+   Obrazek wypełnia kadr (object-fit: cover), więc z okładki 16:9 ucina się trochę góry i dołu. */
 .chero {
   position: relative;
-  width: min(100% - 2 * var(--side), 1920px, 78vh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  width: min(100% - 2 * var(--side), 1920px);
+  height: min(
+    max(42vh, 100vh - var(--bar, 68px) - var(--head, 320px) - 60px), /* 60px: zapas pod nagłówkiem */
+    min(100vw - 2 * var(--side), 1920px) * 9 / 16
+  );
   margin: 0 auto;
   border-radius: 4px;
   overflow: hidden;
@@ -846,7 +850,7 @@ body[data-mode='rest'] .pull.up {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px var(--side);
-  padding: 56px var(--side) 72px;
+  padding: 40px var(--side) 72px;
 }
 .chead > :first-child {
   grid-column: 1 / span 6;
@@ -1087,6 +1091,130 @@ figcaption {
   position: absolute;
   inset: 0;
   aspect-ratio: auto;
+}
+
+/* suwak „przed i po” (src/ui/compare.ts): „po” leży na „przed” i jest przycięte od lewej do --pos */
+.cmp-sec {
+  display: block;
+}
+.cmp-sec .st {
+  position: static;
+  margin-bottom: 28px;
+}
+.cmp {
+  --pos: 50%;
+  position: relative;
+  /* cały suwak mieści się na ekranie: przy zrzutach 16:9 wysokość to najwyżej ~80% okna */
+  width: min(100%, 80vh * 16 / 9);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--panel);
+  user-select: none;
+}
+.cmp img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cmp-b {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pos));
+}
+.cmp-b img {
+  height: 100%;
+  object-fit: cover; /* gdy „po” ma trochę inne proporcje niż „przed” */
+}
+.cmp-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.cmp-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+/* dwie strzałki w uchwycie */
+.cmp-knob::before,
+.cmp-knob::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -6px;
+  border: 6px solid transparent;
+}
+.cmp-knob::before {
+  left: 7px;
+  border-right: 7px solid var(--bg);
+  border-left: 0;
+}
+.cmp-knob::after {
+  right: 7px;
+  border-left: 7px solid var(--bg);
+  border-right: 0;
+}
+.cmp:has(input:focus-visible) .cmp-knob {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.cmp-tag {
+  position: absolute;
+  top: 12px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--ink);
+  font: 500 var(--fs-xs) / 1.4 var(--font-mono);
+  pointer-events: none;
+}
+.cmp-tag-a {
+  left: 12px;
+}
+.cmp-tag-b {
+  right: 12px;
+}
+/* niewidoczny suwak na całej grafice: łapie mysz, palec i klawiaturę; pionowe przesunięcie palcem dalej przewija stronę */
+.cmp input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+/* podczas pracy, gdy brakuje pliku: plansza z nazwą (dwa odcienie, żeby było widać, gdzie jest suwak) */
+.cmp-ph {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding-right: 50%; /* nazwa „przed” na lewej połowie */
+  background: var(--panel);
+  color: var(--dim);
+  font: 500 var(--fs-sm) / 1.4 var(--font-mono);
+}
+.cmp-b .cmp-ph {
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0 0 0 50%; /* nazwa „po” na prawej połowie */
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--ink);
 }
 
 /* plakat rozłożony na warstwy (src/ui/poster.ts). Animację sterują zmienne na .xp-stack:

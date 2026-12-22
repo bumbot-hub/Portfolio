@@ -10,6 +10,7 @@ import { tileColor } from '../grid/atlas'
 import { esc } from '../lib/dom'
 import { reducedMotion as red } from '../lib/motion'
 import { token } from '../lib/tokens'
+import { compareHtml, createCompares } from './compare'
 import { createPosters, posterHtml } from './poster'
 
 export interface CaseView {
@@ -49,6 +50,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   let lastFocus: HTMLElement | null = null
   el.tabIndex = -1 // pop-up sam może dostać fokus (bez obwódki, patrz #case:focus w app.css)
   const posters = createPosters(el)
+  const compares = createCompares(el)
 
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
@@ -113,6 +115,13 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         xp.used.forEach((u) => used.add(u))
         return `<section class="sec xp-sec">${xp.html}</section>`
       }
+      if (s.compare) {
+        // suwak „przed i po” na całą szerokość (src/ui/compare.ts), tekst nad nim
+        const cmp = compareHtml(s.compare, p.files, p.title)
+        cmp.used.forEach((u) => used.add(u))
+        const text = `${head}${list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
+        return `<section class="sec cmp-sec"><div class="st">${text}</div>${cmp.html}</section>`
+      }
       if (s.layout === 'bento') {
         const tiles = (s.images ?? []).map(tile).join('')
         const text = `${head}${list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
@@ -131,7 +140,10 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
 
     // na stronie (nie w dev) pomijamy sekcje, z których nic by nie zostało, np. „On site” bez wgranych zdjęć
     const filled = (s: Section) =>
-      import.meta.env.DEV || !!(s.text?.length || s.list?.length || s.outro?.length || s.poster || s.images?.some((im) => p.files[im.file]))
+      import.meta.env.DEV ||
+      !!(s.text?.length || s.list?.length || s.outro?.length || s.poster) ||
+      !!s.images?.some((im) => p.files[im.file]) ||
+      !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file])
     let secs: Section[] = (p.sections ?? []).filter(filled)
     if (!secs.length) {
       // prosty projekt (samo body): jedna sekcja z tekstem i wszystkimi obrazkami
@@ -199,6 +211,18 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     return Promise.race([im.decode().catch(() => undefined), wait(1500)]).then(() => undefined)
   }
 
+  /** Baner ma tyle miejsca, żeby pod nim na pierwszym ekranie zmieścił się cały nagłówek (nazwa, opis, fakty).
+   *  Mierzymy nagłówek bez dolnego odstępu i podajemy CSS-owi jako --head (używa go .chero w app.css). */
+  function fitHero() {
+    const head = el.querySelector<HTMLElement>('.chead')
+    if (!head) return
+    const bottom = parseFloat(getComputedStyle(head).paddingBottom) || 0
+    el.style.setProperty('--head', `${Math.ceil(head.offsetHeight - bottom)}px`)
+  }
+  addEventListener('resize', () => {
+    if (shown >= 0) fitHero()
+  })
+
   function show(i: number) {
     shown = i
     el.innerHTML = render(i)
@@ -206,7 +230,9 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     el.scrollTop = 0
     // wysokość paska u góry: pod nim przyklejają się tekst sekcji i plakat
     el.style.setProperty('--bar', `${el.querySelector<HTMLElement>('.cbar')?.offsetHeight ?? 68}px`)
+    fitHero()
     posters.init()
+    compares.init()
   }
 
   /** Kroki (otwórz, podmień, zamknij) idą po kolei, nawet gdy ktoś klika szybciej niż trwa animacja. */

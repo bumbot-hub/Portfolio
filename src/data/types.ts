@@ -42,6 +42,15 @@ export interface Poster {
 }
 
 /**
+ * Porównanie „przed i po”: dwa obrazki nałożone na siebie, suwak odsłania jeden albo drugi.
+ * Oba pliki najlepiej w tym samym rozmiarze (ten sam ekran przed i po redesignie).
+ */
+export interface Compare {
+  before: CaseImage // np. { file: 'before.png', caption: 'Before' }
+  after: CaseImage
+}
+
+/**
  * Jedna sekcja case study, np. „01 · Context”. Numer dopisuje się sam.
  * Kolejność na stronie: lead → text → images → list → outro (każde pole opcjonalne).
  */
@@ -54,6 +63,8 @@ export interface Section {
   layout?: 'bento'
   /** Plakat rozłożony na warstwy (zamiast obrazków); lista warstw pokazuje się przy tekście. */
   poster?: Poster
+  /** Suwak „przed i po” na całą szerokość (zamiast obrazków); tekst sekcji idzie nad nim. */
+  compare?: Compare
   /** Punkty. W „Nazwa — opis” część przed myślnikiem jest pogrubiona. */
   list?: string[]
   outro?: string[] // akapity na końcu sekcji, po liście

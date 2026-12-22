@@ -19,7 +19,7 @@ export const project = {
   facts: [
     ['Role', 'Art Director & Design Lead'],
     ['Team', '5 designers'],
-    ['Timeline', 'Mar – Nov 2026'],
+    ['Timeline', 'Mar – Dec 2026'],
     ['Tools', 'Figma, Affinity'],
   ],
   sections: [
