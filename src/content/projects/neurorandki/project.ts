@@ -31,8 +31,8 @@ export const project = {
       title: 'Before & after',
       lead: 'From AI slop to a face of its own.',
       compare: {
-        before: { file: 'before.png', caption: 'Before' },
-        after: { file: 'after.png', caption: 'After' },
+        before: { file: 'before.webp', caption: 'Before' },
+        after: { file: 'after.webp', caption: 'After' },
       },
     },
     {
@@ -56,8 +56,8 @@ export const project = {
       ],
       // ten sam ekran wyników w obu trybach, w tym samym rozmiarze
       compare: {
-        before: { file: 'results-light.png', caption: 'Cute mode' },
-        after: { file: 'results-dark.png', caption: 'Dark mode' },
+        before: { file: 'results-light.webp', caption: 'Cute mode' },
+        after: { file: 'results-dark.webp', caption: 'Dark mode' },
       },
     },
   ],
