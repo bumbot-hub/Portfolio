@@ -7,6 +7,7 @@ export const CATEGORIES = [
   'Poster',
   'Key visual',
   'Interface',
+  'UI · Logo',
   'Editorial',
   '3D illustration',
   'Cover art',
@@ -27,7 +28,7 @@ export interface CaseImage {
 /** Warstwa plakatu w animacji „plakat rozłożony na warstwy”. */
 export interface PosterLayer {
   title: string // np. 'Background'
-  note: string // jedno zdanie przy warstwie
+  note?: string // jedno zdanie przy warstwie; bez niego sama nazwa
   /**
    * Plik warstwy: PNG/WebP z przezroczystym tłem, eksportowany na CAŁYM artboardzie plakatu
    * (w Figmie: kopia ramki plakatu → ukryj wszystko poza tą warstwą → eksport). Bez pliku: ramka z nazwą.
@@ -67,6 +68,8 @@ export interface Section {
   compare?: Compare
   /** Punkty. W „Nazwa — opis” część przed myślnikiem jest pogrubiona. */
   list?: string[]
+  /** Duże liczby zamiast punktów, np. [['70', 'pieces across 9 types of material']]. */
+  numbers?: [value: string, text: string][]
   outro?: string[] // akapity na końcu sekcji, po liście
 }
 

@@ -46,7 +46,7 @@ export function posterHtml(poster: Poster, files: Record<string, string>, head: 
   const showFlat = !!flatSrc && layerSrc.some((s) => !s)
 
   const list = poster.layers
-    .map((l, i) => `<li class="xp-item"><span class="xp-num">${pad(i + 1)}</span><span><b>${esc(l.title)}</b> ${esc(l.note)}</span></li>`)
+    .map((l, i) => `<li class="xp-item"><span class="xp-num">${pad(i + 1)}</span><span><b>${esc(l.title)}</b>${l.note ? ` ${esc(l.note)}` : ''}</span></li>`)
     .join('')
   const stack = poster.layers
     .map((l, i) => {

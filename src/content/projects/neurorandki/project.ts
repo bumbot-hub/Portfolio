@@ -5,7 +5,7 @@ import type { ProjectMeta } from '../../../data/types'
 
 export const project = {
   title: 'NeuroRandki',
-  category: 'Interface',
+  category: 'UI · Logo',
   year: 2026,
   client: 'KN Neuron',
   tags: ['UI', 'Logo'],
@@ -43,9 +43,18 @@ export const project = {
         'The cat peeking over the screens is my own asset, borrowed from my Better Meow concept, which is Y2K too.',
       ],
       images: [
-        // plansza stylu po angielsku: logo, kolory, typografia, przyciski, assety, wzór z serc i tła (szer. 2400 px)
-        { file: 'style-guide.png', caption: 'Logo, colours, type and components' },
+        { file: 'moodboard.png', caption: 'Moodboard' }, // opcjonalnie
         { file: 'registration.png', caption: 'Player registration' },
+      ],
+    },
+    {
+      // na stronie sekcja pokaże się sama, gdy wgrasz choć jeden z tych plików
+      title: 'Logo & system',
+      images: [
+        // jedna plansza z czterema wersjami: kolor, mono, inverse, sam znak (szer. 2400 px)
+        { file: 'logo-variants.png', caption: 'Logo: colour, mono, inverse and symbol' },
+        // plansza stylu po angielsku na ciemnym albo neutralnym tle (na różu giną jasne kolory): kolory, typografia, przyciski, assety (szer. 2400 px)
+        { file: 'style-guide.png', caption: 'Colours, type and components' },
       ],
     },
     {

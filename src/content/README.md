@@ -47,6 +47,21 @@ W pop-upie tekst sekcji jest po lewej, a jej `images` po prawej. Sekcja bez obra
 
 Zamiast `sections` możesz dać samo `body: ['Akapit.', 'Kolejny akapit.']` – wtedy pop-up pokaże akapity po lewej i wszystkie obrazki z folderu po prawej.
 
+### Duże liczby
+
+Zamiast `list` sekcja może mieć `numbers`: kafelki z dużą liczbą i krótkim opisem.
+
+```ts
+numbers: [
+  ['70', 'pieces across 9 types of material'],
+  ['5', 'designers, one shared Figma toolkit'],
+],
+```
+
+### Powiększanie grafik
+
+Klik w baner albo grafikę otwiera ją całą na pełnym ekranie (`src/ui/lightbox.ts`). Działa samo we wszystkich projektach, nic nie trzeba dopisywać. Wyjątki: suwak „przed i po” i plakat z warstwami.
+
 ### Galeria bento
 
 Dopisz do sekcji `layout: 'bento'`: tekst pójdzie na górę, a obrazki pod nim jako mozaika na całą szerokość (4 kolumny, na telefonie 2). Rozmiar kafelka ustawiasz przy obrazku:
@@ -72,7 +87,7 @@ poster: {
   file: 'poster-a3.webp', // cały plakat
   layers: [ // od spodu do wierzchu
     { title: 'Background', note: 'Jedno zdanie o warstwie.', file: 'layer-1.webp' },
-    { title: 'Type', note: '…' }, // bez file: ramka z nazwą
+    { title: 'Type' }, // note jest opcjonalne; bez file: ramka z nazwą
   ],
 },
 ```

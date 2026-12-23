@@ -11,6 +11,7 @@ import { esc } from '../lib/dom'
 import { reducedMotion as red } from '../lib/motion'
 import { token } from '../lib/tokens'
 import { compareHtml, createCompares } from './compare'
+import { createLightbox } from './lightbox'
 import { createPosters, posterHtml } from './poster'
 
 export interface CaseView {
@@ -40,6 +41,9 @@ function point(t: string) {
   const at = t.indexOf(' — ')
   return at < 0 ? `<li>${esc(t)}</li>` : `<li><b>${esc(t.slice(0, at))}</b> ${esc(t.slice(at + 3))}</li>`
 }
+/** Obrazek w przycisku: klik powiększa go na cały ekran (src/ui/lightbox.ts). */
+const zoom = (src: string, alt: string, lazy = true) =>
+  `<button class="zoom" aria-label="Enlarge: ${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async"></button>`
 const paras = (a?: string[]) => (a ?? []).map((t) => `<p>${esc(t)}</p>`).join('')
 
 export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project[], act: Actions): CaseView {
@@ -51,6 +55,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   el.tabIndex = -1 // pop-up sam może dostać fokus (bez obwódki, patrz #case:focus w app.css)
   const posters = createPosters(el)
   const compares = createCompares(el)
+  const lightbox = createLightbox(el)
 
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
@@ -72,7 +77,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       if (src) {
         used.add(src)
         const alt = im.caption ? `${p.title}: ${im.caption}` : p.title
-        return `<figure><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">${cap}</figure>`
+        return `<figure>${zoom(src, alt)}${cap}</figure>`
       }
       return import.meta.env.DEV ? `<figure class="miss"><div>${esc(im.file)}</div>${cap}</figure>` : ''
     }
@@ -82,7 +87,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     if (heroSrc) used.add(heroSrc)
     const heroLabel = !heroSrc && import.meta.env.DEV ? `<span class="fn">${esc(p.hero?.file ?? 'cover.jpg')}</span>` : ''
     const hero = `<figure class="chero" style="--c:${tileColor()}">${
-      heroSrc ? `<img src="${esc(heroSrc)}" alt="${esc(p.hero?.caption ?? p.title)}" decoding="async">` : heroLabel
+      heroSrc ? zoom(heroSrc, p.hero?.caption ?? p.title, false) : heroLabel
     }</figure>`
 
     const tags = p.tags?.length ? `<ul class="tags">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''
@@ -98,7 +103,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       if (src) {
         used.add(src)
         const alt = im.caption ? `${p.title}: ${im.caption}` : p.title
-        return `<figure class="${cls}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">${cap}</figure>`
+        return `<figure class="${cls}">${zoom(src, alt)}${cap}</figure>`
       }
       return import.meta.env.DEV ? `<figure class="miss ${cls}"><div>${esc(im.file)}</div>${cap}</figure>` : ''
     }
@@ -127,6 +132,10 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         const text = `${head}${list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
         return `<section class="sec bento-sec"><div class="st">${text}</div><div class="bento">${tiles}</div></section>`
       }
+      if (s.numbers?.length) {
+        const nums = s.numbers.map(([v, t]) => `<li><b>${esc(v)}</b> ${esc(t)}</li>`).join('')
+        return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards nums">${nums}</ul></section>`
+      }
       const imgs = (s.images ?? []).map(img).join('')
       if (!imgs && list) {
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards">${list}</ul></section>`
@@ -141,7 +150,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     // na stronie (nie w dev) pomijamy sekcje, z których nic by nie zostało, np. „On site” bez wgranych zdjęć
     const filled = (s: Section) =>
       import.meta.env.DEV ||
-      !!(s.text?.length || s.list?.length || s.outro?.length || s.poster) ||
+      !!(s.text?.length || s.list?.length || s.numbers?.length || s.outro?.length || s.poster) ||
       !!s.images?.some((im) => p.files[im.file]) ||
       !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file])
     let secs: Section[] = (p.sections ?? []).filter(filled)
@@ -153,7 +162,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     // obrazki z folderu nieużyte nigdzie wyżej: na końcu
     const rest = p.gallery.filter((src) => !used.has(src))
     if (rest.length) {
-      const figs = rest.map((src, k) => `<figure><img src="${esc(src)}" alt="${esc(p.title)}, image ${k + 1}" loading="lazy" decoding="async"></figure>`)
+      const figs = rest.map((src, k) => `<figure>${zoom(src, `${p.title}, image ${k + 1}`)}</figure>`)
       body += `<section class="sec"><div class="st"><h3><span>${pad(secs.length + 1)}</span> More</h3></div><div class="sm">${figs.join('')}</div></section>`
     }
 
@@ -224,6 +233,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   })
 
   function show(i: number) {
+    lightbox.close()
     shown = i
     el.innerHTML = render(i)
     el.hidden = false
@@ -303,6 +313,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     close(to) {
       if (wanted < 0) return busy
       wanted = -1
+      lightbox.close()
       return queue(async () => {
         if (shown < 0) return
         const target = !red && to ? to() : null

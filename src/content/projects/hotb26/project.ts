@@ -27,8 +27,8 @@ export const project = {
       title: 'Context',
       lead: 'Every edition started almost from scratch.',
       text: [
-        'The logo and colours carried over each year, but layouts, graphics and type were reinvented every time, because nobody had written the identity down. Last year’s prints also came out too dark to read. I knew where things broke, partly because I’d broken some of them myself 🤓.',
-        'So I kept the logo, palette and display fonts, merged the strongest parts of 2024 and 2025, pushed the cyberpunk look further and documented it all in a brand book for the next team.',
+        'Nobody had written the identity down, so every year the layouts, graphics and type were reinvented, and last year’s prints came out too dark to read. I knew where things broke, partly because I’d broken some of them myself.',
+        'I kept the logo, palette and display fonts, merged the best of 2024 and 2025, and documented it all in a brand book for the next team.',
       ],
     },
     {
@@ -41,13 +41,13 @@ export const project = {
       poster: {
         file: 'poster-a3.webp',
         layers: [
-          { title: 'Background', note: 'Navy with a warped grid, new this year.' },
-          { title: 'Line art', note: 'Wireframe objects, kept from the 2025 T-shirt.' },
-          { title: 'Key visual', note: 'The brain in the core cyan, pink and purple.' },
-          { title: 'GUI', note: 'Chamfered frames in lime, a deliberate break from the three hues.' },
-          { title: 'Icons', note: 'Four new categories, drawn from scratch.' },
-          { title: 'Type', note: 'Original display fonts, plus JetBrains Mono for the terminal feel.' },
-          { title: 'Patrons', note: 'Every logo signed off before anything went to print.' },
+          { title: 'Background' },
+          { title: 'Line art' },
+          { title: 'Key visual' },
+          { title: 'GUI' },
+          { title: 'Icons' },
+          { title: 'Type' },
+          { title: 'Patrons' },
         ],
       },
     },
@@ -73,20 +73,11 @@ export const project = {
     },
     {
       title: 'Challenges & results',
-      list: [
-        'One brand, five designers — A shared Figma toolkit with assets and example graphics kept dozens of formats looking like they came from one hand.',
-        'Screen to paper — Every colour got a CMYK version tuned for ink and DTF on black cotton. Prints were readable this time; only one sticker drifted slightly in colour.',
-        'Worth keeping — The stickers had to be good enough to stick on a laptop. People actually did.',
-        'Five patrons — Each one had to approve every piece with their logo. Everything still went to print on schedule.',
-      ],
-    },
-    {
-      title: 'My role',
-      list: [
-        'Direction — The look, palette and templates in one shared Figma project.',
-        'Briefs — A brief for every piece in ClickUp and specific feedback on every draft.',
-        'Approvals — Sign-off rounds with ministries, the university and the city.',
-        'Production — Every file checked before print: vectors, CMYK, bleed and cut lines.',
+      numbers: [
+        ['70', 'pieces across 9 types of material'],
+        ['5', 'designers, one shared Figma toolkit'],
+        ['5', 'patrons, 2–5 approval rounds each, everything printed on schedule'],
+        ['1', 'sticker drifted slightly in colour. Everything else printed readable, thanks to a separate CMYK palette.'],
       ],
     },
     {
@@ -104,11 +95,7 @@ export const project = {
     },
     {
       title: 'Next time',
-      list: [
-        'Write team rules down early: one Figma file, file naming, where tasks live.',
-        'List every graphic up front, so the scope is clear from day one.',
-        'Ask every sponsor for a dark-background logo from the start.',
-      ],
+      text: ['I’d write down the team rules and list every graphic before the first brief.'],
     },
   ],
 } satisfies ProjectMeta
