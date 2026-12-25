@@ -23,6 +23,8 @@ export interface CaseImage {
   size?: 'wide' | 'tall' | 'big'
   /** 'contain' = cały obrazek widoczny, bez przycinania (np. naklejki). Domyślnie wypełnia kafelek. */
   fit?: 'contain'
+  /** Tylko w galerii bento: 'top' = przy przycinaniu zostaje góra zdjęcia (np. głowa osoby). Domyślnie środek. */
+  focus?: 'top'
 }
 
 /** Warstwa plakatu w animacji „plakat rozłożony na warstwy”. */
@@ -70,6 +72,8 @@ export interface Section {
   list?: string[]
   /** Duże liczby zamiast punktów, np. [['70', 'pieces across 9 types of material']]. */
   numbers?: [value: string, text: string][]
+  /** Ludzie: mała lista „imię, rola”, np. [['Basia', 'Graphic Designer']]. */
+  people?: [name: string, role: string][]
   outro?: string[] // akapity na końcu sekcji, po liście
 }
 

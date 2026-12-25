@@ -24,6 +24,7 @@ uniform float uZoom;      // przybliżenie
 uniform float uLens;      // siła rybiego oka
 uniform vec2 uCell;       // komórka siatki: kafel + margines (do linii w tle)
 uniform float uTime;
+uniform float uLight;     // 1 = jasny motyw: brzegi bledną do tła zamiast ciemnieć
 uniform float uFocus;     // 0–1, jak mocno przygaszać brzegi kadru
 uniform vec4 uRect[N];    // prostokąt każdego projektu w świecie: lewo, góra, prawo, dół
 uniform float uHover;     // projekt pod kursorem (-1 = żaden)
@@ -54,9 +55,11 @@ float morphOf(float i) {
 }
 
 // ostrość: środek kadru w kolorze, brzegi ciemniejsze i odbarwione
-vec3 dim(vec3 c, float f) {
+// (w jasnym motywie odbarwione i wyblakłe do koloru tła; a = krycie, bo wiersze mają przezroczyste tło)
+vec3 dim(vec3 c, float a, float f) {
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  return mix(vec3(l), c, mix(0.1, 1.0, f)) * mix(0.5, 1.0, f);
+  vec3 g = mix(vec3(l), c, mix(0.1, 1.0, f));
+  return mix(g * mix(0.5, 1.0, f), mix(uBg * a, g, mix(0.45, 1.0, f)), uLight);
 }
 
 // Kolor sceny w punkcie p ekranu (p od -1 do 1 po krótszym boku).
@@ -76,7 +79,7 @@ vec3 scene(vec2 p) {
   vec2 gs = vec2(uCell.x, uCell.y * 0.5);
   vec2 gd = abs(fract(w / gs + 0.5) - 0.5) * gs;
   float line = 1.0 - smoothstep(0.0, px * 1.5, min(gd.x, gd.y));
-  col += line * (0.03 + 0.17 * step(max(gd.x, gd.y), 6.0));
+  col += line * (0.03 + 0.17 * step(max(gd.x, gd.y), 6.0)) * mix(1.0, -1.5, uLight);
 
   // 4. Który projekt jest w tym miejscu (przy nakładaniu wygrywa późniejszy).
   float id = -1.0;
@@ -108,13 +111,14 @@ vec3 scene(vec2 p) {
   vec4 row = texture2D(uRows, ruv, -0.5) * smoothstep(0.5, 1.0, m);
 
   float focus = max(hv, mix(1.0, smoothstep(1.3, 0.35, length(p)), uFocus));
-  tile = dim(tile, focus);
-  row.rgb = dim(row.rgb, focus);
+  tile = dim(tile, 1.0, focus);
+  row.rgb = dim(row.rgb, row.a, focus);
 
   // 7. Wiersz pod kursorem: tekst w kolorze akcentu i lekko jaśniejsze tło.
   float lum = dot(row.rgb, vec3(0.299, 0.587, 0.114)) / max(row.a, 1e-3);
+  lum = mix(lum, 1.0 - lum, uLight); // w jasnym motywie tytuł jest ciemny
   row.rgb = mix(row.rgb, uAccent * row.a, hv * m * step(uThumb.z, t.x) * smoothstep(0.35, 0.75, lum));
-  vec3 c = row.rgb + col * (1.0 - row.a) + hv * m * 0.025;
+  vec3 c = row.rgb + col * (1.0 - row.a) + hv * m * mix(0.025, -0.05, uLight);
   c = mix(c, tile, inTile);
 
   // 8. Kafel pod kursorem: obrys obrazka w kolorze akcentu.
@@ -131,18 +135,19 @@ void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * min(uRes.x, uRes.y));
   // aberracja chromatyczna: czerwony próbkowany odrobinę dalej od środka, niebieski bliżej
   // (w liście słabsza, żeby litery nie miały kolorowych obwódek)
-  float ab = 0.012 * dot(p, p) * (0.3 + uLens) * (1.0 - 0.75 * uMorph);
+  float ab = 0.012 * dot(p, p) * (0.3 + uLens) * (1.0 - 0.75 * uMorph) * (1.0 - 0.65 * uLight);
   vec3 c = vec3(scene(p * (1.0 + ab)).r, scene(p).g, scene(p * (1.0 - ab)).b);
-  c *= mix(0.12, 1.0, smoothstep(2.3, 0.6, length(p)));                     // winieta
-  c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 91.0) - 0.5) * 0.045;   // ziarno filmu
+  float v = smoothstep(2.3, 0.6, length(p));                                // winieta
+  c = mix(c * mix(0.12, 1.0, v), mix(uBg * 0.88, c, mix(0.3, 1.0, v)), uLight);
+  c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 91.0) - 0.5) * 0.015;   // ziarno filmu (słabe: przy okazji maskuje schodki w ciemnych przejściach)
   gl_FragColor = vec4(c, 1.0);
 }
 `
 
-export interface StaticUniforms {
-  count: number
+export interface Palette {
   bg: [number, number, number]
   accent: [number, number, number]
+  light: boolean
 }
 
 export interface FrameUniforms {
@@ -166,9 +171,11 @@ export interface Renderer {
   resize(width: number, height: number): void
   /** Nowy atlas wierszy listy (po zmianie szerokości ekranu). */
   setRows(rows: Rows): void
+  /** Nowe kolory i atlas kafli (po zmianie motywu). */
+  setTheme(atlas: Atlas, colors: Palette): void
 }
 
-export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Rows, s: StaticUniforms): Renderer {
+export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Rows, count: number, colors: Palette): Renderer {
   const compile = (type: number, src: string) => {
     const sh = gl.createShader(type)!
     gl.shaderSource(sh, src)
@@ -178,7 +185,7 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
   }
   const prog = gl.createProgram()!
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT))
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag(s.count)))
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag(count)))
   gl.linkProgram(prog)
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'Błąd programu')
   gl.useProgram(prog)
@@ -214,15 +221,21 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
   }
 
   const u = (name: string) => gl.getUniformLocation(prog, name)
-  texture(0, atlas.canvas, false)
+  let atlasTex: WebGLTexture | null = null
+  function setTheme(a: Atlas, c: Palette) {
+    if (atlasTex) gl.deleteTexture(atlasTex)
+    atlasTex = texture(0, a.canvas, false)
+    gl.uniform2f(u('uAtlasSize'), a.canvas.width, a.canvas.height)
+    gl.uniform2f(u('uTileSize'), a.tileW, a.tileH)
+    gl.uniform1f(u('uCols'), a.cols)
+    gl.uniform3f(u('uBg'), ...c.bg)
+    gl.uniform3f(u('uAccent'), ...c.accent)
+    gl.uniform1f(u('uLight'), c.light ? 1 : 0)
+  }
+  setTheme(atlas, colors)
   gl.uniform1i(u('uAtlas'), 0)
-  gl.uniform2f(u('uAtlasSize'), atlas.canvas.width, atlas.canvas.height)
-  gl.uniform2f(u('uTileSize'), atlas.tileW, atlas.tileH)
-  gl.uniform1f(u('uCols'), atlas.cols)
   gl.uniform1f(u('uImgRatio'), TILE.img / TILE.h)
   gl.uniform1i(u('uRows'), 1)
-  gl.uniform3f(u('uBg'), ...s.bg)
-  gl.uniform3f(u('uAccent'), ...s.accent)
 
   let rowsTex: WebGLTexture | null = null
   function setRows(r: Rows) {
@@ -242,6 +255,7 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
 
   return {
     setRows,
+    setTheme,
     resize(width, height) {
       gl.viewport(0, 0, width, height)
       gl.uniform2f(loc.res, width, height)

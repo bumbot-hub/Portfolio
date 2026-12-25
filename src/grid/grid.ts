@@ -7,6 +7,7 @@
 import type { Project } from '../data/types'
 import { reducedMotion as red } from '../lib/motion'
 import { rgb01, token } from '../lib/tokens'
+import { isLight } from '../ui/theme'
 import { TILE, type Atlas, type Rows } from './atlas'
 import { createRenderer } from './lens'
 import { arrange, blockSize, bounds, easeInOut, lensScale, morphOf, rowBox, tileBox, toScreen, toWorld, type Box, type Camera, type Layout, type ListLayout } from './math'
@@ -42,6 +43,8 @@ export interface Grid {
   place(left: number, top: number): void
   /** Nowy atlas wierszy listy (po zmianie szerokości ekranu). */
   setRows(rows: Rows): void
+  /** Kolory z tokenów i nowe atlasy (po zmianie motywu). */
+  setTheme(atlas: Atlas, rows: Rows): void
   /** Klatka animacji. Zwraca true, jeśli coś narysowała. */
   frame(now: number): boolean
   /** Siatka albo lista. instant: bez animacji. */
@@ -88,7 +91,8 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
   let edge = bounds(layout) // dokąd może dojechać środek kadru w siatce (przeliczane przy zmianie rozmiaru)
   let listEdge = { ...edge } // to samo dla listy
   const cam: Camera = red ? { ox: 0, oy: 0, z: 1, k: BASE_LENS } : { ox: 0, oy: 0, ...START }
-  const renderer = createRenderer(gl, atlas, rows, { count: n, bg: rgb01(token('--bg')), accent: rgb01(token('--accent')) })
+  const palette = () => ({ bg: rgb01(token('--bg')), accent: rgb01(token('--accent')), light: isLight() })
+  const renderer = createRenderer(gl, atlas, rows, n, palette())
   let thumb = rows.thumb, rowRatio = rows.ratio
   const rects = new Float32Array(4 * n) // prostokąty projektów w tej klatce (dla shadera i trafień kursorem)
 
@@ -355,6 +359,11 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       top = t
     },
 
+    setTheme(a, r) {
+      renderer.setTheme(a, palette())
+      renderer.setRows(r)
+      s.force = true
+    },
     setRows(r) {
       renderer.setRows(r)
       thumb = r.thumb

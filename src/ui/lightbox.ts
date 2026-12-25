@@ -11,7 +11,7 @@ const SWIPE = 50 // ile px palcem w bok, żeby zmienić grafikę
 
 export function createLightbox(root: HTMLElement) {
   const box = document.createElement('dialog')
-  box.className = 'lb'
+  box.className = 'lightbox'
   box.setAttribute('aria-label', 'Image viewer')
   let items: HTMLElement[] = []
   let at = 0

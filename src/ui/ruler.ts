@@ -29,8 +29,8 @@ function labelStep(v: number) {
 
 export function createRuler(canvas: HTMLCanvasElement) {
   const g = canvas.getContext('2d')!
-  const accent = token('--accent')
-  const base = alpha('--ink', 0.16), small = alpha('--ink', 0.25), big = alpha('--ink', 0.6), label = alpha('--ink', 0.45)
+  const colors = () => ({ accent: token('--accent'), base: alpha('--ink', 0.16), small: alpha('--ink', 0.25), big: alpha('--ink', 0.6), label: alpha('--ink', 0.45) })
+  let { accent, base, small, big, label } = colors()
   const mono = fonts().mono
   let vw = 0, vh = 0, dpr = 1
   let world = new Float64Array(0) // pozycja w świecie dla każdej krawędzi piksela linijki
@@ -38,6 +38,11 @@ export function createRuler(canvas: HTMLCanvasElement) {
   const snap = (x: number) => Math.round(x * dpr) / dpr // do piksela urządzenia
 
   return {
+    /** Kolory z tokenów od nowa (po zmianie motywu). */
+    setTheme() {
+      ;({ accent, base, small, big, label } = colors())
+    },
+
     resize(w: number, h: number, d: number) {
       vw = w
       vh = h

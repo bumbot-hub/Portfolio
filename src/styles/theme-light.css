@@ -1,0 +1,21 @@
+/* ===== Jasny motyw (eksperyment) =====
+   Klimat sprzętu Teenage Engineering: chłodne szarości obudowy, prawie czarny nadruk i jeden kolor.
+   Włącza go przełącznik w pasku (src/ui/theme.ts). Żeby się go pozbyć: usuń ten plik i przełącznik. */
+:root[data-theme='light'] {
+  --bg: #dcdcd9;                  /* obudowa */
+  --panel: #d0d0cc;               /* wgłębienia, karty */
+  --ink: #161616;                 /* nadruk */
+  --dim: #575754;
+  --line: rgba(22, 22, 22, .2);
+  --accent: #0b4a37;              /* butelkowa zieleń */
+  --tile: #c2c2be;
+  color-scheme: light;
+  scrollbar-color: #8d8d89 transparent;
+}
+/* krzyżyk: na jasnym tle ciemna obwódka zlewałaby się z zielenią, więc ma jasną */
+:root[data-theme='light'] #cursor i {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.95)) drop-shadow(0 0 2px rgb(255 255 255 / 0.6));
+}
+:root[data-theme='light'] .xp-base {
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.28);
+}

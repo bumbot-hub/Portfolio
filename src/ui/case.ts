@@ -98,7 +98,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     // kafelek galerii bento: size = wide / tall / big, fit 'contain' = bez przycinania
     const tile = (im: CaseImage) => {
       const src = p.files[im.file]
-      const cls = [im.size, im.fit === 'contain' ? 'contain' : ''].filter(Boolean).join(' ')
+      const cls = [im.size, im.fit === 'contain' ? 'contain' : '', im.focus === 'top' ? 'at-top' : ''].filter(Boolean).join(' ')
       const cap = im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''
       if (src) {
         used.add(src)
@@ -136,6 +136,11 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         const nums = s.numbers.map(([v, t]) => `<li><b>${esc(v)}</b> ${esc(t)}</li>`).join('')
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards nums">${nums}</ul></section>`
       }
+      if (s.people?.length) {
+        // sam duży tytuł, bez numeru i małej etykiety
+        const people = s.people.map(([n, role]) => `<li><span>${esc(n)}</span><span>${esc(role)}</span></li>`).join('')
+        return `<section class="sec text-sec"><div class="st"><h3 class="big-t">${esc(s.title)}</h3>${paras(s.text)}${paras(s.outro)}</div><ul class="sm people">${people}</ul></section>`
+      }
       const imgs = (s.images ?? []).map(img).join('')
       if (!imgs && list) {
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards">${list}</ul></section>`
@@ -150,7 +155,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     // na stronie (nie w dev) pomijamy sekcje, z których nic by nie zostało, np. „On site” bez wgranych zdjęć
     const filled = (s: Section) =>
       import.meta.env.DEV ||
-      !!(s.text?.length || s.list?.length || s.numbers?.length || s.outro?.length || s.poster) ||
+      !!(s.text?.length || s.list?.length || s.numbers?.length || s.people?.length || s.outro?.length || s.poster) ||
       !!s.images?.some((im) => p.files[im.file]) ||
       !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file])
     let secs: Section[] = (p.sections ?? []).filter(filled)
@@ -158,12 +163,13 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       // prosty projekt (samo body): jedna sekcja z tekstem i wszystkimi obrazkami
       secs = [{ title: 'Overview', text: p.body?.length ? p.body : ['Case study coming soon.'] }]
     }
-    let body = secs.map((s, k) => section(s, k + 1)).join('')
+    let num = 0 // sekcje z ludźmi (Credits) nie mają numeru, więc ich nie liczymy
+    let body = secs.map((s) => section(s, s.people?.length ? num : ++num)).join('')
     // obrazki z folderu nieużyte nigdzie wyżej: na końcu
     const rest = p.gallery.filter((src) => !used.has(src))
     if (rest.length) {
       const figs = rest.map((src, k) => `<figure>${zoom(src, `${p.title}, image ${k + 1}`)}</figure>`)
-      body += `<section class="sec"><div class="st"><h3><span>${pad(secs.length + 1)}</span> More</h3></div><div class="sm">${figs.join('')}</div></section>`
+      body += `<section class="sec"><div class="st"><h3><span>${pad(num + 1)}</span> More</h3></div><div class="sm">${figs.join('')}</div></section>`
     }
 
     const meta = [p.category, p.client, String(p.year)].filter(Boolean).join(' · ')

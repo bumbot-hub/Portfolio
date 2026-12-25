@@ -60,6 +60,8 @@ export interface NameLens {
   frame(): void
   /** Po zmianie rozmiaru okna: ułóż napis od nowa. */
   layout(): void
+  /** Po zmianie motywu: kolor napisu z tokenu. */
+  setTheme(): void
 }
 
 export function createNameLens(el: HTMLElement): NameLens | null {
@@ -102,8 +104,11 @@ export function createNameLens(el: HTMLElement): NameLens | null {
   const u = (n: string) => gl.getUniformLocation(prog, n)
   const loc = { res: u('uRes'), mouse: u('uMouse'), r: u('uR'), k: u('uK') }
   gl.uniform1i(u('uText'), 0)
-  gl.uniform3f(u('uInk'), ...rgb01(token('--ink')))
-  gl.uniform3f(u('uRim'), ...rgb01(token('--ink')))
+  const ink = () => {
+    gl.uniform3f(u('uInk'), ...rgb01(token('--ink')))
+    gl.uniform3f(u('uRim'), ...rgb01(token('--ink')))
+  }
+  ink()
 
   el.append(canvas)
   el.classList.add('lensed') // CSS: tekst przezroczysty, widać canvas
@@ -178,6 +183,10 @@ export function createNameLens(el: HTMLElement): NameLens | null {
 
   return {
     layout,
+    setTheme() {
+      ink()
+      s.dirty = true
+    },
     frame() {
       const moving = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) > 0.05 && s.on > 0
       const fading = Math.abs(s.want - s.on) > 0.002

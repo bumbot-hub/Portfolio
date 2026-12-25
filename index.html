@@ -6,6 +6,12 @@
     <title>Kamil Kula — portfolio</title>
     <meta name="description" content="Brand identity designer portfolio: marks, visual systems, posters and key visuals." />
     <meta name="theme-color" content="#0a0a0b" />
+    <!-- Zapisany motyw ustawiamy przed pierwszym rysowaniem strony, żeby nie mignęła w złych kolorach (src/ui/theme.ts) -->
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
@@ -18,6 +24,8 @@
         <a class="hb" href="#contact"><span class="lb">Contact</span></a>
       </nav>
       <a class="mail" href="mailto:kkamil.kula@gmail.com"><span class="full">kkamil.kula@gmail.com</span><span class="at" aria-hidden="true">@</span></a>
+      <!-- Przełącznik jasnego motywu (eksperyment): src/ui/theme.ts i src/styles/theme-light.css -->
+      <button class="tsw" id="theme" role="switch" aria-checked="false" aria-label="Light mode" title="Light mode"><i></i></button>
     </header>
 
     <!-- Trzy warstwy jedna na drugiej: hero → Work → reszta strony. Przejścia między nimi robi src/app.ts -->
@@ -48,7 +56,7 @@
         <!-- Lista z miniaturami: tylko gdy przeglądarka nie ma WebGL -->
         <div class="rows" id="rows" tabindex="-1" hidden></div>
         <div class="whead">
-          <h2 id="work-title">Work <span class="n" id="count"></span></h2>
+          <h2 id="work-title" class="sr">Work</h2>
           <div class="seg" role="group" aria-label="Layout">
             <button id="vg" aria-pressed="true" aria-label="Grid view" title="Grid">
               <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" /><rect x="9.5" y="1.5" width="5" height="5" /><rect x="1.5" y="9.5" width="5" height="5" /><rect x="9.5" y="9.5" width="5" height="5" /></svg>

@@ -32,6 +32,18 @@ export const project = {
       ],
     },
     {
+      // same imiona, bez linków
+      title: 'Credits',
+      people: [
+        ['Kamil', 'Art Director & Design Lead'],
+        ['Basia', 'Graphic Designer'],
+        ['Filip', 'Graphic Designer'],
+        ['Iza', 'Graphic Designer'],
+        ['Marzena', 'Graphic Designer'],
+        ['Patrycja', 'Graphic Designer'],
+      ],
+    },
+    {
       title: 'Visual system',
       lead: 'The A3 poster, taken apart.',
       text: ['Every piece the team made was assembled from the same seven layers.'],
@@ -60,15 +72,15 @@ export const project = {
       images: [
         // bez plakatu: on jest już w banerze i w sekcji wyżej. 4 + 2 + 2 + 2 + 6 × 1 = 16 pól = dwa pełne bloki
         { file: 'social-save-the-date.webp', caption: 'Save the date', size: 'big' },
-        { file: 'rollup.webp', caption: 'Roll-up', size: 'tall' },
-        { file: 'badge.webp', caption: 'ID badge', size: 'tall' },
+        { file: 'mockup-rollup.webp', caption: 'Roll-up · Basia', size: 'tall' },
+        { file: 'mockup-badge.webp', caption: 'ID badge · Marzena', size: 'tall' },
         { file: 'social-story.webp', caption: 'Story', size: 'tall' },
         { file: 'social-post-1.webp', caption: 'Social post' },
         { file: 'social-post-2.webp', caption: 'Social post' },
-        { file: 'sticker-1.webp', caption: 'Sticker 1/4', fit: 'contain' },
-        { file: 'sticker-2.webp', caption: 'Sticker 2/4', fit: 'contain' },
-        { file: 'sticker-3.webp', caption: 'Sticker 3/4', fit: 'contain' },
-        { file: 'sticker-4.webp', caption: 'Sticker 4/4', fit: 'contain' },
+        { file: 'sticker-1.webp', caption: 'Sticker · Filip', fit: 'contain' },
+        { file: 'sticker-2.webp', caption: 'Sticker · Patrycja', fit: 'contain' },
+        { file: 'sticker-3.webp', caption: 'Sticker · Patrycja', fit: 'contain' },
+        { file: 'sticker-4.webp', caption: 'Sticker · Marzena', fit: 'contain' },
       ],
     },
     {
@@ -83,14 +95,16 @@ export const project = {
     {
       title: 'On site',
       lead: 'How did it look in the room?',
+      text: ['Photos: Hanna Slobodzian'],
       layout: 'bento',
       images: [
-        // 4 kolumny: big = 4 pola, tall i wide = po 2 → razem 12 pól = 3 pełne rzędy, bez dziur
-        { file: 'onsite-rollup.jpg', caption: 'Roll-up at the venue', size: 'big' },
-        { file: 'onsite-crew.jpg', caption: 'Crew in event T-shirts', size: 'tall' },
-        { file: 'onsite-badges.jpg', caption: 'ID badges', size: 'tall' },
-        { file: 'onsite-stickers.jpg', caption: 'Stickers on laptops', size: 'wide' },
-        { file: 'onsite-presentation.jpg', caption: 'Opening presentation', size: 'wide' },
+        // 4 kolumny: big = 4 pola, wide = 2, zwykły = 1 → razem 12 pól = 3 pełne rzędy, bez dziur
+        { file: 'onsite-crew.webp', caption: 'The crew on stage', size: 'big' },
+        { file: 'onsite-opening.webp', caption: 'Event opening', size: 'wide', focus: 'top' },
+        { file: 'onsite-registration.webp', caption: 'Registration desk', size: 'wide' },
+        { file: 'onsite-badges.webp', caption: 'ID badges', size: 'wide' },
+        { file: 'onsite-tshirt.jpg', caption: 'T-shirt' },
+        { file: 'onsite-stickers.jpg', caption: 'Stickers' },
       ],
     },
     {

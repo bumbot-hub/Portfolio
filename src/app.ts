@@ -18,6 +18,7 @@ import { createCursor } from './ui/cursor'
 import { createList } from './ui/list'
 import { createTag } from './ui/readout'
 import { createRuler } from './ui/ruler'
+import { createTheme } from './ui/theme'
 
 type Mode = 'hero' | 'work' | 'rest'
 type Point = { x: number; y: number }
@@ -163,7 +164,6 @@ export async function start(): Promise<void> {
   if (!projects.length) throw new Error('Brak projektów: dodaj folder w src/content/projects (instrukcja w src/content/README.md)')
 
   createCursor($('cursor'))
-  $('count').textContent = String(projects.length).padStart(2, '0')
   setupBar()
   setupContact()
   await fontsReady()
@@ -183,7 +183,7 @@ export async function start(): Promise<void> {
   const canvas = $<HTMLCanvasElement>('gl'), stage = $('stage'), rowsEl = $('rows'), hint = $('hint')
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
   const maxTex = gl ? Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) : 2048
-  const atlas = await buildAtlas(projects, maxTex)
+  let atlas = await buildAtlas(projects, maxTex)
   let rows = buildRows(projects, atlas.images, wideRows(), maxTex)
 
   const n = projects.length
@@ -250,6 +250,19 @@ export async function start(): Promise<void> {
     $<HTMLButtonElement>('vg').disabled = true
     $('vg').title = 'The grid needs WebGL, which this browser does not support'
   }
+  // jasny / ciemny motyw: kolory z CSS zmieniają się same, a canvasy trzeba narysować od nowa
+  let themed = 0
+  createTheme(async () => {
+    const id = ++themed
+    nameLens?.setTheme()
+    if (!grid) return
+    const next = await buildAtlas(projects, maxTex)
+    if (id !== themed) return // w międzyczasie ktoś przełączył jeszcze raz
+    atlas = next
+    rows = buildRows(projects, atlas.images, wideRows(), maxTex)
+    ruler.setTheme()
+    grid.setTheme(atlas, rows)
+  })
   new ResizeObserver(() => measure()).observe(stage)
   measure()
   setView('grid') // zawsze od siatki, też na telefonie; lista jest pod ☰
