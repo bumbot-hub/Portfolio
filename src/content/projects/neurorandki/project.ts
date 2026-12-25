@@ -9,6 +9,7 @@ export const project = {
   year: 2026,
   client: 'KN Neuron',
   tags: ['UI', 'Logo'],
+  coverEdge: '#ff47c7', // tło okładki
   summary:
     'A biometric love tester for events: two people put on EEG headsets, and an AI model compares their brainwaves. ' +
       'The developers asked me to get rid of its AI-slop look, so I redesigned the interface and designed a new logo.',

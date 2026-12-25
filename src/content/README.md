@@ -72,7 +72,9 @@ images: [
   { file: 'post.webp', size: 'big' }, //                            2 × 2
   { file: 'banner.webp', size: 'wide' }, //                         2 kolumny × 1 rząd
   { file: 'sticker.webp', fit: 'contain' }, // cały obrazek, bez przycinania (np. naklejki)
+  { file: 'phone.webp', fit: 'bare' }, // cały obrazek bez tła kafelka (plik z przezroczystym tłem)
   { file: 'zwykly.webp' }, //                                       1 × 1
+  { size: 'big', cycle: [{ file: 'post-1.webp' }, { file: 'post-2.webp' }] }, // kilka grafik w jednym kafelku, po najechaniu zmieniają się w pętli
 ],
 ```
 
@@ -80,19 +82,20 @@ Kafelki układają się same. Żeby nie było dziur, zlicz pola (zwykły 1, `wid
 
 ### Plakat rozłożony na warstwy
 
-Zamiast obrazków sekcja może mieć `poster`: przy przewijaniu plakat obraca się, rozkłada na warstwy, podświetla je po kolei razem z opisem na liście i składa z powrotem. Na telefonie od razu widać go rozłożonego.
+Zamiast obrazków sekcja może mieć `poster`: gdy sekcja się przyklei, plakat sam się obraca i rozkłada na warstwy, przewijanie podświetla je po kolei razem z opisem, a za ostatnią plakat sam się składa. Na telefonie od razu widać go rozłożonego.
 
 ```ts
 poster: {
   file: 'poster-a3.webp', // cały plakat
   layers: [ // od spodu do wierzchu
     { title: 'Background', note: 'Jedno zdanie o warstwie.', file: 'layer-1.webp' },
-    { title: 'Type' }, // note jest opcjonalne; bez file: ramka z nazwą
+    { title: 'Type', note: ['Akapit 1.', 'Akapit 2.'], images: [{ file: 'palette.webp' }] }, // images: grafiki pod opisem
+    { title: 'Logos' }, // note jest opcjonalne; bez file: ramka z nazwą
   ],
 },
 ```
 
-Pliki warstw eksportuj jako PNG/WebP z przezroczystym tłem, każdy na całym artboardzie plakatu (ten sam rozmiar co plakat), żeby warstwy idealnie na siebie nachodziły. W Figmie: duplikat ramki → ukryj wszystko poza jedną warstwą → eksport. Długość animacji (ile trzeba przewinąć) zmienisz w `.xp` w `src/styles/app.css`, a kąty i przygaszenie w `src/ui/poster.ts`.
+Pliki warstw eksportuj jako PNG/WebP z przezroczystym tłem, każdy na całym artboardzie plakatu (ten sam rozmiar co plakat), żeby warstwy idealnie na siebie nachodziły. W Figmie: duplikat ramki → ukryj wszystko poza jedną warstwą → eksport. Tempo rozkładania, długość przewijania, kąty i przygaszenie zmienisz w `src/ui/poster.ts`.
 
 ### Przed i po (suwak)
 

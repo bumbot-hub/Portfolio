@@ -19,23 +19,46 @@ export type Category = (typeof CATEGORIES)[number]
 export interface CaseImage {
   file: string // np. '02.jpg'
   caption?: string // np. 'Poster A3'
+  /** Opis dla czytników ekranu, gdy grafika ma nie mieć widocznego podpisu. */
+  alt?: string
   /** Tylko w galerii bento: wide = 2 kolumny, tall = 2 rzędy, big = 2 × 2. Bez tego zwykły kafelek. */
   size?: 'wide' | 'tall' | 'big'
-  /** 'contain' = cały obrazek widoczny, bez przycinania (np. naklejki). Domyślnie wypełnia kafelek. */
-  fit?: 'contain'
+  /** 'contain' = cały obrazek widoczny, bez przycinania (np. naklejki). 'bare' = to samo, ale bez marginesu i bez tła kafelka
+   *  (grafika z przezroczystym tłem leży prosto na stronie). Domyślnie obrazek wypełnia kafelek. */
+  fit?: 'contain' | 'bare'
   /** Tylko w galerii bento: 'top' = przy przycinaniu zostaje góra zdjęcia (np. głowa osoby). Domyślnie środek. */
   focus?: 'top'
+}
+
+/** Tylko w galerii bento: kilka grafik z przezroczystym tłem w jednym kafelku na całą szerokość,
+ *  lekko obrócone i nałożone na siebie (np. naklejki). Każdą można kliknąć i obejrzeć osobno. */
+export interface ImageStack {
+  stack: CaseImage[]
+  /** 'tall' = 1 kolumna × 2 rzędy; 'wide' = 2 kolumny zamiast całego rzędu. Gdyby obok została dziura (brak pliku), stos i tak zajmie cały rząd. */
+  size?: 'wide' | 'tall'
+  caption?: string // podpis całego kafelka, np. 'Stickers'
+}
+
+/** Tylko w galerii bento: kilka grafik w tych samych proporcjach w jednym kafelku. Po najechaniu zmieniają się w pętli
+ *  (src/ui/cycle.ts), a na dotyku same. */
+export interface ImageCycle {
+  cycle: CaseImage[]
+  size?: CaseImage['size']
 }
 
 /** Warstwa plakatu w animacji „plakat rozłożony na warstwy”. */
 export interface PosterLayer {
   title: string // np. 'Background'
-  note?: string // jedno zdanie przy warstwie; bez niego sama nazwa
+  note?: string | string[] // opis przy warstwie (tablica = akapity); bez niego sama nazwa
+  /** Grafiki pod opisem, np. paleta albo ikony. Dopóki pliku nie ma, widać ramkę tylko w `npm run dev`. */
+  images?: CaseImage[]
   /**
    * Plik warstwy: PNG/WebP z przezroczystym tłem, eksportowany na CAŁYM artboardzie plakatu
    * (w Figmie: kopia ramki plakatu → ukryj wszystko poza tą warstwą → eksport). Bez pliku: ramka z nazwą.
    */
   file?: string
+  /** Grafika pokazywana zamiast `file`, gdy warstwa jest podświetlona, np. ikony razem z podpisami z innej warstwy. */
+  focusFile?: string
 }
 
 /** Plakat, który przy przewijaniu obraca się, rozkłada na warstwy i składa z powrotem. */
@@ -61,7 +84,7 @@ export interface Section {
   title: string // krótki nagłówek, np. 'Context'
   lead?: string // pytanie albo zdanie otwierające, większą czcionką
   text?: string[] // akapity
-  images?: CaseImage[] // obrazki
+  images?: (CaseImage | ImageStack | ImageCycle)[] // obrazki (stos i pętla tylko w bento)
   /** 'bento' = obrazki jako galeria-mozaika na całą szerokość (rozmiary kafelków: `size` przy obrazku). */
   layout?: 'bento'
   /** Plakat rozłożony na warstwy (zamiast obrazków); lista warstw pokazuje się przy tekście. */
@@ -72,8 +95,6 @@ export interface Section {
   list?: string[]
   /** Duże liczby zamiast punktów, np. [['70', 'pieces across 9 types of material']]. */
   numbers?: [value: string, text: string][]
-  /** Ludzie: mała lista „imię, rola”, np. [['Basia', 'Graphic Designer']]. */
-  people?: [name: string, role: string][]
   outro?: string[] // akapity na końcu sekcji, po liście
 }
 
@@ -89,8 +110,12 @@ export interface ProjectMeta {
   tags?: string[]
   /** Duży obrazek na samej górze pop-upu (bez niego pokazuje się cover.jpg). Grafika pierwsza, tekst po niej. */
   hero?: CaseImage
+  /** Kolor boków banera, gdy okładka się na nim nie rozciąga. Bez tego boki przedłużają krawędź okładki. */
+  coverEdge?: string
   /** Krótkie fakty w tabelce, np. [['Role', 'Art Director'], ['Team', '5 designers']]. */
   facts?: [label: string, value: string][]
+  /** Ludzie: mała tabelka pod faktami, np. [['Basia', 'Graphic Designer']]. */
+  credits?: [name: string, role: string][]
   /** Proste case study: każdy element tablicy to osobny akapit. */
   body?: string[]
   /** Case study w sekcjach (z obrazkami w tekście). Obrazki z folderu, których nie użyjesz w sekcjach, pokażą się na końcu. */

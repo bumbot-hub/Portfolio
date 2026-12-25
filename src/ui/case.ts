@@ -4,13 +4,14 @@
 // na górze pop-upu, a potem wjeżdża reszta treści. Zamykanie: to samo w drugą stronę.
 // Układ: na górze duży obrazek, pod nim tytuł i fakty, potem sekcje: tekst po lewej, grafiki po prawej.
 
-import type { CaseImage, Project, Section } from '../data/types'
+import type { CaseImage, ImageCycle, ImageStack, Project, Section } from '../data/types'
 import type { Rect } from '../grid/grid'
 import { tileColor } from '../grid/atlas'
 import { esc } from '../lib/dom'
 import { reducedMotion as red } from '../lib/motion'
 import { token } from '../lib/tokens'
 import { compareHtml, createCompares } from './compare'
+import { createCycles } from './cycle'
 import { createLightbox } from './lightbox'
 import { createPosters, posterHtml } from './poster'
 
@@ -42,8 +43,8 @@ function point(t: string) {
   return at < 0 ? `<li>${esc(t)}</li>` : `<li><b>${esc(t.slice(0, at))}</b> ${esc(t.slice(at + 3))}</li>`
 }
 /** Obrazek w przycisku: klik powiększa go na cały ekran (src/ui/lightbox.ts). */
-const zoom = (src: string, alt: string, lazy = true) =>
-  `<button class="zoom" aria-label="Enlarge: ${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async"></button>`
+const zoom = (src: string, alt: string, lazy = true, cap = '') =>
+  `<button class="zoom"${cap ? ` data-cap="${esc(cap)}"` : ''} aria-label="Enlarge: ${esc(alt)}"><img src="${esc(src)}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async"></button>`
 const paras = (a?: string[]) => (a ?? []).map((t) => `<p>${esc(t)}</p>`).join('')
 
 export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project[], act: Actions): CaseView {
@@ -55,6 +56,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   el.tabIndex = -1 // pop-up sam może dostać fokus (bez obwódki, patrz #case:focus w app.css)
   const posters = createPosters(el)
   const compares = createCompares(el)
+  const cycles = createCycles(el)
   const lightbox = createLightbox(el)
 
   el.addEventListener('click', (e) => {
@@ -86,7 +88,10 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     const heroSrc = (p.hero && p.files[p.hero.file]) || p.cover
     if (heroSrc) used.add(heroSrc)
     const heroLabel = !heroSrc && import.meta.env.DEV ? `<span class="fn">${esc(p.hero?.file ?? 'cover.jpg')}</span>` : ''
-    const hero = `<figure class="chero" style="--c:${tileColor()}">${
+    const hero = `<figure class="chero" style="--c:${p.coverEdge ?? tileColor()}">${
+      // gdy okładka w całości jest węższa niż baner, boki wypełnia jej rozciągnięta krawędź (albo kolor coverEdge)
+      heroSrc && !p.coverEdge ? ['left', 'right'].map((side) => `<i class="edge" style="${side}:0;background-image:url('${esc(heroSrc)}');background-position:${side}"></i>`).join('') : ''
+    }${
       heroSrc ? zoom(heroSrc, p.hero?.caption ?? p.title, false) : heroLabel
     }</figure>`
 
@@ -95,18 +100,51 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       ? `<dl class="facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
       : ''
 
+    const credits = p.credits?.length
+      ? `<div class="credits"><h3>Credits</h3><ul>${p.credits.map(([name, role]) => `<li>${esc(name)}<small>${esc(role)}</small></li>`).join('')}</ul></div>`
+      : ''
+
     // kafelek galerii bento: size = wide / tall / big, fit 'contain' = bez przycinania
     const tile = (im: CaseImage) => {
       const src = p.files[im.file]
-      const cls = [im.size, im.fit === 'contain' ? 'contain' : '', im.focus === 'top' ? 'at-top' : ''].filter(Boolean).join(' ')
+      const cls = [im.size, im.fit ?? '', im.focus === 'top' ? 'at-top' : ''].filter(Boolean).join(' ')
       const cap = im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''
       if (src) {
         used.add(src)
-        const alt = im.caption ? `${p.title}: ${im.caption}` : p.title
+        const about = im.caption ?? im.alt
+        const alt = about ? `${p.title}: ${about}` : p.title
         return `<figure class="${cls}">${zoom(src, alt)}${cap}</figure>`
       }
       return import.meta.env.DEV ? `<figure class="miss ${cls}"><div>${esc(im.file)}</div>${cap}</figure>` : ''
     }
+
+    // stos naklejek: jeden kafelek, każda naklejka to osobny przycisk z własnym podpisem w lightboxie
+    const stack = (st: ImageStack, size: string) => {
+      const items = st.stack.flatMap((im) => {
+        const src = p.files[im.file]
+        if (!src) return []
+        used.add(src)
+        return [zoom(src, `${p.title}: ${im.caption ?? st.caption ?? ''}`, true, im.caption ?? st.caption)]
+      })
+      const cap = st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ''
+      return items.length ? `<figure class="stack ${size}">${items.join('')}${cap}</figure>` : ''
+    }
+    // kilka grafik w jednym kafelku, widać jedną (src/ui/cycle.ts); w lightboxie są wszystkie po kolei
+    const cycle = (c: ImageCycle) => {
+      const have = c.cycle.filter((im) => p.files[im.file])
+      if (!have.length) return ''
+      const pics = have.map((im) => {
+        const src = p.files[im.file]!
+        used.add(src)
+        return zoom(src, `${p.title}: ${im.caption ?? ''}`, true, im.caption)
+      })
+      pics[0] = pics[0]!.replace('class="zoom"', 'class="zoom on"')
+      const label = have.length > 1 ? `@ · #/${have.length}` : '@' // @ = podpis grafiki, # = jej numer
+      const cap = label.replace('#', '1').replace('@', have[0]!.caption ?? '')
+      return `<figure class="cycle ${c.size ?? ''}" data-label="${label}">${pics.join('')}<figcaption>${esc(cap)}</figcaption></figure>`
+    }
+    type Tile = CaseImage | ImageStack | ImageCycle
+    const single = (im: Tile): im is CaseImage => 'file' in im
 
     // Sekcje. Zwykła: tekst po lewej (przyklejony przy przewijaniu), grafiki po prawej.
     // Bez grafik: lista jako kafelki w jednym rzędzie na całą szerokość, a sam tekst: nagłówek po lewej, akapity po prawej.
@@ -115,8 +153,13 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       const list = s.list?.length ? s.list.map(point).join('') : ''
       const title = `<h3><span>${pad(num)}</span> ${esc(s.title)}</h3>${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ''}`
       const head = title + paras(s.text)
+      if (s.poster && !s.poster.layers.some((l) => l.file && p.files[l.file])) {
+        // nie ma jeszcze plików warstw: cały plakat i lista warstw, bez animacji
+        const names = s.poster.layers.map((l, k) => `<li class="xp-item"><span class="xp-num">${pad(k + 1)}</span><span><b>${esc(l.title)}</b></span></li>`)
+        return `<section class="sec"><div class="st">${head}<ol class="xp-list">${names.join('')}</ol>${paras(s.outro)}</div><div class="sm one">${img({ file: s.poster.file })}</div></section>`
+      }
       if (s.poster) {
-        const xp = posterHtml(s.poster, p.files, head, (list ? `<ul class="pts">${list}</ul>` : '') + paras(s.outro), p.title)
+        const xp = posterHtml(s.poster, p.files, head, (list ? `<ul class="pts">${list}</ul>` : '') + paras(s.outro), p.title, zoom)
         xp.used.forEach((u) => used.add(u))
         return `<section class="sec xp-sec">${xp.html}</section>`
       }
@@ -128,7 +171,12 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         return `<section class="sec cmp-sec"><div class="st">${text}</div>${cmp.html}</section>`
       }
       if (s.layout === 'bento') {
-        const tiles = (s.images ?? []).map(tile).join('')
+        // ile pól zajmą zwykłe kafelki; stos jest wąski tylko wtedy, gdy domyka rząd (4 kolumny)
+        const cells = (s.images ?? [])
+          .filter((im) => !('stack' in im) && (!single(im) || import.meta.env.DEV || p.files[im.file]))
+          .reduce((sum, im) => sum + (im.size === 'big' ? 4 : im.size ? 2 : 1), 0)
+        const stackSize = (st: ImageStack) => (st.size && (cells + 2) % 4 === 0 ? st.size : '')
+        const tiles = (s.images ?? []).map((im) => (single(im) ? tile(im) : 'cycle' in im ? cycle(im) : stack(im, stackSize(im)))).join('')
         const text = `${head}${list ? `<ul class="pts">${list}</ul>` : ''}${paras(s.outro)}`
         return `<section class="sec bento-sec"><div class="st">${text}</div><div class="bento">${tiles}</div></section>`
       }
@@ -136,12 +184,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         const nums = s.numbers.map(([v, t]) => `<li><b>${esc(v)}</b> ${esc(t)}</li>`).join('')
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards nums">${nums}</ul></section>`
       }
-      if (s.people?.length) {
-        // sam duży tytuł, bez numeru i małej etykiety
-        const people = s.people.map(([n, role]) => `<li><span>${esc(n)}</span><span>${esc(role)}</span></li>`).join('')
-        return `<section class="sec text-sec"><div class="st"><h3 class="big-t">${esc(s.title)}</h3>${paras(s.text)}${paras(s.outro)}</div><ul class="sm people">${people}</ul></section>`
-      }
-      const imgs = (s.images ?? []).map(img).join('')
+      const imgs = (s.images ?? []).filter(single).map(img).join('')
       if (!imgs && list) {
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards">${list}</ul></section>`
       }
@@ -155,21 +198,20 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     // na stronie (nie w dev) pomijamy sekcje, z których nic by nie zostało, np. „On site” bez wgranych zdjęć
     const filled = (s: Section) =>
       import.meta.env.DEV ||
-      !!(s.text?.length || s.list?.length || s.numbers?.length || s.people?.length || s.outro?.length || s.poster) ||
-      !!s.images?.some((im) => p.files[im.file]) ||
+      !!(s.text?.length || s.list?.length || s.numbers?.length || s.outro?.length || s.poster) ||
+      !!s.images?.some((im) => (single(im) ? [im] : 'cycle' in im ? im.cycle : im.stack).some((f) => p.files[f.file])) ||
       !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file])
     let secs: Section[] = (p.sections ?? []).filter(filled)
     if (!secs.length) {
       // prosty projekt (samo body): jedna sekcja z tekstem i wszystkimi obrazkami
       secs = [{ title: 'Overview', text: p.body?.length ? p.body : ['Case study coming soon.'] }]
     }
-    let num = 0 // sekcje z ludźmi (Credits) nie mają numeru, więc ich nie liczymy
-    let body = secs.map((s) => section(s, s.people?.length ? num : ++num)).join('')
+    let body = secs.map((s, k) => section(s, k + 1)).join('')
     // obrazki z folderu nieużyte nigdzie wyżej: na końcu
     const rest = p.gallery.filter((src) => !used.has(src))
     if (rest.length) {
       const figs = rest.map((src, k) => `<figure>${zoom(src, `${p.title}, image ${k + 1}`)}</figure>`)
-      body += `<section class="sec"><div class="st"><h3><span>${pad(num + 1)}</span> More</h3></div><div class="sm">${figs.join('')}</div></section>`
+      body += `<section class="sec"><div class="st"><h3><span>${pad(secs.length + 1)}</span> More</h3></div><div class="sm">${figs.join('')}</div></section>`
     }
 
     const meta = [p.category, p.client, String(p.year)].filter(Boolean).join(' · ')
@@ -187,7 +229,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       `<div class="cbar"><p class="meta"><b>${pad(i + 1)}/${pad(n)}</b>${esc(meta)}</p>` +
       `<div class="cnav">${nav}<button class="x" data-close aria-label="Close project">×</button></div></div>` +
       hero +
-      `<div class="chead"><div><h2 id="case-title">${esc(p.title)}</h2>${tags}</div><div><p class="sum">${esc(p.summary)}</p>${facts}</div></div>` +
+      `<div class="chead"><div><h2 id="case-title">${esc(p.title)}</h2>${tags}</div><div><p class="sum">${esc(p.summary)}</p>${facts}${credits}</div></div>` +
       `<div class="cbody">${body}</div>` +
       `<div class="cend">${end}</div>`
     )
@@ -214,29 +256,22 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     skin.style.backgroundImage = p.cover ? `url("${p.cover}")` : 'none'
   }
 
+  /** Gdzie w banerze leży sama okładka (bez wypełnionych boków). Okładki są 16:9, dopóki plik się nie wczyta. */
   const heroRect = (): Rect => {
     const r = el.querySelector('.chero')!.getBoundingClientRect()
-    return { x: r.left, y: r.top, w: r.width, h: r.height }
+    const im = el.querySelector<HTMLImageElement>('.chero .zoom img')
+    const ratio = im?.naturalWidth ? im.naturalWidth / im.naturalHeight : 16 / 9
+    const w = Math.min(r.width, r.height * ratio)
+    const h = Math.min(r.height, r.width / ratio)
+    return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h }
   }
 
   /** Czeka, aż duży obrazek się wczyta (najwyżej 1,5 s), żeby po zniknięciu skórki nie mignęła pustka. */
   function heroLoaded(): Promise<void> {
-    const im = el.querySelector<HTMLImageElement>('.chero img')
+    const im = el.querySelector<HTMLImageElement>('.chero .zoom img')
     if (!im || im.complete) return Promise.resolve()
     return Promise.race([im.decode().catch(() => undefined), wait(1500)]).then(() => undefined)
   }
-
-  /** Baner ma tyle miejsca, żeby pod nim na pierwszym ekranie zmieścił się cały nagłówek (nazwa, opis, fakty).
-   *  Mierzymy nagłówek bez dolnego odstępu i podajemy CSS-owi jako --head (używa go .chero w app.css). */
-  function fitHero() {
-    const head = el.querySelector<HTMLElement>('.chead')
-    if (!head) return
-    const bottom = parseFloat(getComputedStyle(head).paddingBottom) || 0
-    el.style.setProperty('--head', `${Math.ceil(head.offsetHeight - bottom)}px`)
-  }
-  addEventListener('resize', () => {
-    if (shown >= 0) fitHero()
-  })
 
   function show(i: number) {
     lightbox.close()
@@ -246,9 +281,9 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     el.scrollTop = 0
     // wysokość paska u góry: pod nim przyklejają się tekst sekcji i plakat
     el.style.setProperty('--bar', `${el.querySelector<HTMLElement>('.cbar')?.offsetHeight ?? 68}px`)
-    fitHero()
     posters.init()
     compares.init()
+    cycles.init()
   }
 
   /** Kroki (otwórz, podmień, zamknij) idą po kolei, nawet gdy ktoś klika szybciej niż trwa animacja. */

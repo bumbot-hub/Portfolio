@@ -20,7 +20,7 @@ export function createLightbox(root: HTMLElement) {
     at = (i + items.length) % items.length
     const item = items[at]!
     const img = item.querySelector('img')!
-    const caption = item.closest('figure')?.querySelector('figcaption')?.textContent ?? ''
+    const caption = item.dataset.cap ?? item.closest('figure')?.querySelector('figcaption')?.textContent ?? ''
     const many = items.length > 1
     box.querySelector('.lb-img')!.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}" draggable="false">`
     box.querySelector('.lb-cap')!.textContent = [caption, many ? `${at + 1}/${items.length}` : ''].filter(Boolean).join(' · ')
