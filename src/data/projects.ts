@@ -6,7 +6,7 @@ const metas = import.meta.glob<ProjectMeta>('/src/content/projects/*/project.ts'
   eager: true,
   import: 'project',
 })
-const files = import.meta.glob<string>('/src/content/projects/*/*.{jpg,jpeg,png,webp,avif,svg}', {
+const files = import.meta.glob<string>('/src/content/projects/*/*.{jpg,jpeg,png,webp,avif,svg,mp4}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -38,7 +38,7 @@ function load(): Project[] {
       ...meta,
       slug,
       cover: m?.cover ?? null,
-      gallery: sorted.map(([, url]) => url),
+      gallery: sorted.filter(([file]) => !/\.mp4$/i.test(file)).map(([, url]) => url), // filmy tylko w `device`
       files: Object.fromEntries(sorted),
     }
   })

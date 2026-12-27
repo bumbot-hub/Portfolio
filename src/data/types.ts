@@ -77,6 +77,32 @@ export interface Compare {
 }
 
 /**
+ * „Przed i po” z animacją: stary ekran z uwagami składa się przy przewijaniu w kształt (np. serce z logo),
+ * a z niego wyskakuje nowy ekran z rozwiązaniami (src/ui/morph.ts). Potrzebne są wszystkie trzy pliki.
+ */
+export interface Morph {
+  before: CaseImage
+  after: CaseImage
+  shape: string // plik SVG z kształtem, np. 'heart.svg'
+  color: string // kolor kształtu, np. '#ff47c8'
+  /** „Nazwa — opis”, najlepiej po trzy: uwagi do starego ekranu i odpowiadające im rozwiązania. */
+  problems: string[]
+  /** Miejsce każdej uwagi na starym ekranie: [lewo, góra, szerokość, wysokość] w % obrazka. */
+  spots?: [number, number, number, number][]
+  solutions: string[]
+}
+
+/** Film odtwarzany w ramce urządzenia, np. na MacBooku (src/ui/device.ts). */
+export interface Device {
+  frame: string // grafika urządzenia z przezroczystym ekranem, np. 'macbook.webp'
+  video: string // MP4 bez dźwięku, gra w pętli
+  poster?: string // pierwsza klatka, widoczna przed startem filmu
+  /** Gdzie jest ekran na grafice urządzenia: [lewo, góra, szerokość, wysokość] w %. */
+  screen: [number, number, number, number]
+  alt: string // co widać na filmie
+}
+
+/**
  * Jedna sekcja case study, np. „01 · Context”. Numer dopisuje się sam.
  * Kolejność na stronie: lead → text → images → list → outro (każde pole opcjonalne).
  */
@@ -85,12 +111,17 @@ export interface Section {
   lead?: string // pytanie albo zdanie otwierające, większą czcionką
   text?: string[] // akapity
   images?: (CaseImage | ImageStack | ImageCycle)[] // obrazki (stos i pętla tylko w bento)
-  /** 'bento' = obrazki jako galeria-mozaika na całą szerokość (rozmiary kafelków: `size` przy obrazku). */
-  layout?: 'bento'
+  /** 'bento' = obrazki jako galeria-mozaika na całą szerokość (rozmiary kafelków: `size` przy obrazku).
+   *  'pair' = obrazki obok siebie na całą szerokość, równej wysokości i bez przycinania (na telefonie jeden pod drugim). */
+  layout?: 'bento' | 'pair'
   /** Plakat rozłożony na warstwy (zamiast obrazków); lista warstw pokazuje się przy tekście. */
   poster?: Poster
   /** Suwak „przed i po” na całą szerokość (zamiast obrazków); tekst sekcji idzie nad nim. */
   compare?: Compare
+  /** „Przed i po” z animacją zamiast suwaka. */
+  morph?: Morph
+  /** Film w ramce urządzenia na całą szerokość ; tekst sekcji idzie nad nim, a `images` pod nim jako przesuwany pasek. */
+  device?: Device
   /** Punkty. W „Nazwa — opis” część przed myślnikiem jest pogrubiona. */
   list?: string[]
   /** Duże liczby zamiast punktów, np. [['70', 'pieces across 9 types of material']]. */
@@ -116,6 +147,8 @@ export interface ProjectMeta {
   facts?: [label: string, value: string][]
   /** Ludzie: mała tabelka pod faktami, np. [['Basia', 'Graphic Designer']]. */
   credits?: [name: string, role: string][]
+  /** Linki pod faktami, w tym samym stylu co `credits`, np. [['GitHub', 'Repository', 'https://…']]. */
+  links?: [name: string, note: string, url: string][]
   /** Proste case study: każdy element tablicy to osobny akapit. */
   body?: string[]
   /** Case study w sekcjach (z obrazkami w tekście). Obrazki z folderu, których nie użyjesz w sekcjach, pokażą się na końcu. */

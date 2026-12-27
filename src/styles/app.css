@@ -949,6 +949,14 @@ body[data-mode='rest'] .pull.up {
   margin: 4px 0 0;
   font-size: var(--fs-sm);
 }
+/* podkreślenie, żeby było widać, że to link */
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.credits a:hover {
+  color: var(--accent);
+}
 /* credits: mała tabelka pod faktami, w tym samym stylu */
 .credits {
   margin-top: 16px;
@@ -1045,6 +1053,110 @@ body[data-mode='rest'] .pull.up {
 }
 .text-sec .sm p:last-child {
   margin-bottom: 0;
+}
+/* dwa obrazki obok siebie na całą szerokość; równą wysokość daje flex-grow z proporcji (src/ui/case.ts) */
+.pair {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+.pair figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.pair img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+/* grafika na całą szerokość pod tekstem: nagłówek nie jest przyklejony, bo najeżdżałby na nią */
+.text-sec:has(> .pair, > .dev) .st {
+  position: static;
+}
+/* film w ramce urządzenia (src/ui/device.ts): grafika urządzenia leży na filmie */
+.dev {
+  grid-column: 1 / -1;
+  width: min(100%, 1100px);
+  margin: 24px auto 0;
+}
+.dev-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dev-play img {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.dev-play video {
+  position: absolute;
+  object-fit: cover;
+  background: #0a0a0a;
+}
+.dev-icon {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  background: var(--accent);
+  clip-path: polygon(22% 10%, 22% 90%, 88% 50%);
+  visibility: hidden;
+}
+.dev-play.stopped .dev-icon {
+  visibility: visible;
+}
+/* pasek z ekranami przesuwany w bok (src/ui/strip.ts); kawałek następnego ekranu wystaje, żeby było widać, że jest dalej */
+.strip {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 40px;
+}
+.strip-row {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.strip-row::-webkit-scrollbar {
+  display: none;
+}
+.strip-row figure {
+  flex: 0 0 44%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.strip-row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.strip-nav {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.strip-nav[hidden] {
+  display: none;
+}
+.strip-nav button:disabled {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-row {
+    scroll-behavior: auto;
+  }
 }
 /* lista w sekcji bez grafik: kafelki w jednym rzędzie na całą szerokość (ile się zmieści, min. 220 px każdy) */
 .cards-sec {
@@ -1402,7 +1514,7 @@ figcaption {
 }
 .cmp-b {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -1px; /* 1 px zapasu: przy ułamkowej wysokości spod spodu wystawał pasek obrazka „przed” */
   clip-path: inset(0 0 0 var(--pos));
 }
 .cmp-b img {
@@ -1498,6 +1610,153 @@ figcaption {
   padding: 0 0 0 50%; /* nazwa „po” na prawej połowie */
   background: color-mix(in srgb, var(--accent) 14%, var(--panel));
   color: var(--ink);
+}
+
+/* „przed i po” składane w kształt (src/ui/morph.ts): JS ustawia miejsca, rozmiary i clip-path */
+.mo-sec {
+  display: block;
+}
+.mo {
+  --pin: calc(100vh - var(--bar, 68px));
+  --pin: calc(100svh - var(--bar, 68px));
+  height: calc(var(--pin) + var(--scroll));
+}
+.mo-pin {
+  position: sticky;
+  top: var(--bar, 68px);
+  height: var(--pin);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0 24px;
+}
+.mo .st {
+  position: static;
+}
+.mo .st .lead {
+  margin-bottom: 20px;
+}
+.mo-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.mo-box,
+.mo:not(.static) .mo-notes {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.mo-box {
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.mo-b {
+  z-index: 2;
+}
+.mo-box .zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mo-box .zoom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* ramka na aktualnej uwadze; cień wokół niej przyciemnia resztę ekranu */
+.mo-spot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2000px transparent;
+  pointer-events: none;
+  transition: 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+  transition-property: left, top, width, height, outline-color, box-shadow;
+}
+.mo-spot.on {
+  outline-color: var(--mo);
+  box-shadow: 0 0 0 2000px rgb(10 10 10 / 0.62);
+}
+.mo-flood {
+  position: absolute;
+  inset: 0;
+  background: var(--mo);
+  clip-path: circle(0);
+  pointer-events: none;
+}
+.mo-shape {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  transform: scale(0);
+  pointer-events: none;
+}
+.mo-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mo-notes b {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.mo-notes span {
+  color: var(--dim);
+}
+.mo-bad li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.mo-bad :is(b, span) {
+  transition: color 0.3s;
+}
+.mo-bad.focusing li:not(.on) :is(b, span) {
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.mo-bad.focusing .on b {
+  color: var(--accent);
+}
+.mo-bad.focusing .on span {
+  color: var(--ink);
+}
+.mo-good {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.mo-good b {
+  color: var(--accent);
+}
+/* bez animacji: stary ekran, uwagi, nowy ekran, rozwiązania, jedno pod drugim */
+.mo.static,
+.mo.static .mo-pin {
+  position: static;
+  height: auto;
+}
+.mo.static .mo-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.mo.static .mo-box {
+  position: relative;
+  inset: auto;
+}
+.mo.static .mo-a {
+  order: -1;
+}
+.mo.static :is(.mo-flood, .mo-shape, .mo-spot) {
+  display: none;
 }
 
 /* plakat rozłożony na warstwy (src/ui/poster.ts). Animację sterują zmienne na .xp-stack:
@@ -1904,6 +2163,25 @@ figcaption {
   }
   .cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pair {
+    flex-direction: column;
+  }
+  .strip-row figure {
+    flex-basis: 84%;
+  }
+  .pair figure {
+    flex: none;
+  }
+  .mo-notes {
+    font-size: 14px;
+  }
+  .mo-bad li {
+    padding: 8px 0;
+  }
+  .mo-good {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
   .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));

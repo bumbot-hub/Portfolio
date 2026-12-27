@@ -8,14 +8,14 @@ import type { ProjectMeta } from '../../../data/types'
 export const project = {
   title: 'Better Meow',
   category: 'Brand identity',
-  year: 2025,
+  year: 2024,
   client: 'Concept project', // nie było prawdziwego klienta: tak to podpisujemy w pasku pop-upu
   tags: ['Brand identity', 'Logo', 'UI'],
   summary:
     'A concept for an online streetwear shop for Gen Z. I turned a vague “sustainable” brief into one clear idea: small, numbered drops made only from organic and recycled materials.',
   facts: [
     ['Scope', 'Logo, identity, e-commerce UI'],
-    ['Timeline', '2024 – 2025'],
+    ['Timeline', '2023 – 2024'],
     // TODO: ['Role', '…'] i ['Tools', '…'], jeśli chcesz je pokazać (np. 'Solo project', 'Figma')
   ],
   sections: [

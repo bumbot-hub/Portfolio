@@ -12,8 +12,11 @@ import { reducedMotion as red } from '../lib/motion'
 import { token } from '../lib/tokens'
 import { compareHtml, createCompares } from './compare'
 import { createCycles } from './cycle'
+import { createDevices, deviceHtml } from './device'
 import { createLightbox } from './lightbox'
+import { createMorphs, morphHtml } from './morph'
 import { createPosters, posterHtml } from './poster'
+import { createStrips, stripHtml } from './strip'
 
 export interface CaseView {
   readonly isOpen: boolean
@@ -57,6 +60,9 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
   const posters = createPosters(el)
   const compares = createCompares(el)
   const cycles = createCycles(el)
+  const morphs = createMorphs(el)
+  const devices = createDevices(el)
+  const strips = createStrips(el)
   const lightbox = createLightbox(el)
 
   el.addEventListener('click', (e) => {
@@ -78,7 +84,8 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       const cap = im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''
       if (src) {
         used.add(src)
-        const alt = im.caption ? `${p.title}: ${im.caption}` : p.title
+        const about = im.caption ?? im.alt
+        const alt = about ? `${p.title}: ${about}` : p.title
         return `<figure>${zoom(src, alt)}${cap}</figure>`
       }
       return import.meta.env.DEV ? `<figure class="miss"><div>${esc(im.file)}</div>${cap}</figure>` : ''
@@ -102,6 +109,10 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
 
     const credits = p.credits?.length
       ? `<div class="credits"><h3>Credits</h3><ul>${p.credits.map(([name, role]) => `<li>${esc(name)}<small>${esc(role)}</small></li>`).join('')}</ul></div>`
+      : ''
+
+    const links = p.links?.length
+      ? `<div class="credits"><h3>Links</h3><ul>${p.links.map(([name, note, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a><small>${esc(note)}</small></li>`).join('')}</ul></div>`
       : ''
 
     // kafelek galerii bento: size = wide / tall / big, fit 'contain' = bez przycinania
@@ -163,6 +174,19 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         xp.used.forEach((u) => used.add(u))
         return `<section class="sec xp-sec">${xp.html}</section>`
       }
+      if (s.morph) {
+        // „przed i po” z animacją (src/ui/morph.ts)
+        const mo = morphHtml(s.morph, p.files, head, p.title, zoom)
+        mo.used.forEach((u) => used.add(u))
+        return mo.html ? `<section class="sec mo-sec">${mo.html}</section>` : ''
+      }
+      if (s.device) {
+        // film w ramce urządzenia (src/ui/device.ts)
+        const dev = deviceHtml(s.device, p.files, p.title)
+        dev.used.forEach((u) => used.add(u))
+        const screens = (s.images ?? []).filter(single).map(img).join('')
+        return `<section class="sec text-sec"><div class="st">${title}</div><div class="sm">${paras(s.text)}${paras(s.outro)}</div>${dev.html}${screens && stripHtml(screens)}</section>`
+      }
       if (s.compare) {
         // suwak „przed i po” na całą szerokość (src/ui/compare.ts), tekst nad nim
         const cmp = compareHtml(s.compare, p.files, p.title)
@@ -185,6 +209,9 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards nums">${nums}</ul></section>`
       }
       const imgs = (s.images ?? []).filter(single).map(img).join('')
+      if (s.layout === 'pair' && imgs) {
+        return `<section class="sec text-sec"><div class="st">${title}</div><div class="sm">${paras(s.text)}${paras(s.outro)}</div><div class="pair">${imgs}</div></section>`
+      }
       if (!imgs && list) {
         return `<section class="sec cards-sec"><div class="st">${head}${paras(s.outro)}</div><ul class="cards">${list}</ul></section>`
       }
@@ -200,7 +227,8 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       import.meta.env.DEV ||
       !!(s.text?.length || s.list?.length || s.numbers?.length || s.outro?.length || s.poster) ||
       !!s.images?.some((im) => (single(im) ? [im] : 'cycle' in im ? im.cycle : im.stack).some((f) => p.files[f.file])) ||
-      !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file])
+      !!(s.compare && p.files[s.compare.before.file] && p.files[s.compare.after.file]) ||
+      !!(s.morph && p.files[s.morph.before.file] && p.files[s.morph.after.file] && p.files[s.morph.shape])
     let secs: Section[] = (p.sections ?? []).filter(filled)
     if (!secs.length) {
       // prosty projekt (samo body): jedna sekcja z tekstem i wszystkimi obrazkami
@@ -229,7 +257,7 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
       `<div class="cbar"><p class="meta"><b>${pad(i + 1)}/${pad(n)}</b>${esc(meta)}</p>` +
       `<div class="cnav">${nav}<button class="x" data-close aria-label="Close project">×</button></div></div>` +
       hero +
-      `<div class="chead"><div><h2 id="case-title">${esc(p.title)}</h2>${tags}</div><div><p class="sum">${esc(p.summary)}</p>${facts}${credits}</div></div>` +
+      `<div class="chead"><div><h2 id="case-title">${esc(p.title)}</h2>${tags}</div><div><p class="sum">${esc(p.summary)}</p>${facts}${credits}${links}</div></div>` +
       `<div class="cbody">${body}</div>` +
       `<div class="cend">${end}</div>`
     )
@@ -281,9 +309,18 @@ export function createCase(el: HTMLElement, skin: HTMLElement, projects: Project
     el.scrollTop = 0
     // wysokość paska u góry: pod nim przyklejają się tekst sekcji i plakat
     el.style.setProperty('--bar', `${el.querySelector<HTMLElement>('.cbar')?.offsetHeight ?? 68}px`)
+    // para obrazków ma równą wysokość, gdy szerokości dzielą się w stosunku ich proporcji
+    el.querySelectorAll<HTMLImageElement>('.pair img').forEach((im) => {
+      const fit = () => (im.closest('figure')!.style.flexGrow = String(im.naturalWidth / im.naturalHeight || 1))
+      if (im.complete) fit()
+      else im.addEventListener('load', fit, { once: true })
+    })
     posters.init()
     compares.init()
     cycles.init()
+    morphs.init()
+    devices.init()
+    strips.init()
   }
 
   /** Kroki (otwórz, podmień, zamknij) idą po kolei, nawet gdy ktoś klika szybciej niż trwa animacja. */
