@@ -3,12 +3,13 @@
 // Między warstwami przechodzi się przesunięciem jak w sliderze: hero odjeżdża w górę, a Work wjeżdża
 // od dołu i kamera dojeżdża na środek siatki (projekt 01). Work i reszta przesuwają się tak samo. W Work kółko przesuwa projekty, a przepchnięcie kamery za górny
 // brzeg wraca do hero, za dolny prowadzi do About. Z góry About kółkiem w górę wraca się do Work.
-// Tu jest też pop-up projektu z linkami #projekt, pasek u góry i klawiatura.
+// Tu jest też pop-up projektu z własnym adresem (…/hotb26/), pasek u góry i klawiatura.
 
 import { projects } from './data/projects'
 import { buildAtlas, buildRows } from './grid/atlas'
 import { createGrid, type Grid, type Rect, type View } from './grid/grid'
 import { createNameLens, type NameLens } from './hero/name-lens'
+import { createAddress } from './lib/address'
 import { $ } from './lib/dom'
 import { reducedMotion as red } from './lib/motion'
 import { scramble } from './lib/scramble'
@@ -268,6 +269,7 @@ export async function start(): Promise<void> {
   setView('grid') // zawsze od siatki, też na telefonie; lista jest pod ☰
 
   // ===== Tryby i przejścia =====
+  const address = createAddress(projects.map((p) => p.slug))
   let mode: Mode = 'hero'
   let busy = false // trwa przejście między trybami
   let quiet = false // po przejściu kółko chwilę nic nie robi (touchpad jeszcze „dojeżdża”)
@@ -408,7 +410,7 @@ export async function start(): Promise<void> {
     armQuiet()
     // adres pokazuje, gdzie jesteśmy (odświeżenie strony wraca w to samo miejsce)
     const hash = next === 'work' ? '#work' : next === 'rest' ? `#${anchor ?? 'about'}` : ''
-    history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`)
+    history.replaceState(history.state, '', address.home(hash))
     // fokus w nowej warstwie: klawiatura (strzałki, Page Down) działa od razu
     if (next === 'work') (grid ? canvas : rowsEl).focus({ preventScroll: true })
     else if (next === 'rest') restEl.focus({ preventScroll: true })
@@ -467,9 +469,8 @@ export async function start(): Promise<void> {
   })
 
   // ===== Pop-up projektu =====
-  // Link do projektu: adres strony + #folder-projektu (np. …/#hotb26).
+  // Link do projektu: adres strony + folder projektu (np. …/hotb26/), patrz src/lib/address.ts.
   // Otwarcie dopisuje wpis do historii, więc przycisk „wstecz” (np. na telefonie) zamyka pop-up.
-  const fromHash = () => projects.findIndex((p) => p.slug === decodeURIComponent(location.hash.slice(1)))
   let fromHistory = false // projekt otwiera się z adresu/historii: nie dopisujemy nowego wpisu
   let morph = true // czy pop-up ma wyrosnąć z kafla (nie, gdy otwieramy prosto z linku)
 
@@ -485,10 +486,11 @@ export async function start(): Promise<void> {
 
   /** Pokaż projekt i (siatka już do niego leci albo klik przyszedł z listy). */
   function showProject(i: number, from?: Rect | null) {
-    const slug = `#${projects[i]!.slug}`
+    const url = address.of(i)
+    address.title(projects[i]!.title)
     if (caseView.isOpen) {
       caseView.swap(i)
-      if (!fromHistory) history.replaceState(history.state, '', slug)
+      if (!fromHistory) history.replaceState(history.state, '', url)
     } else {
       const rect = morph ? (from === undefined ? origin(i) : from) : null
       void caseView.open(i, rect).then(() => {
@@ -496,7 +498,7 @@ export async function start(): Promise<void> {
         covered = true // siatka jest zasłonięta: nie rysujemy jej na próżno
         sync()
       })
-      if (!fromHistory) history.pushState({ case: true }, '', slug)
+      if (!fromHistory) history.pushState({ case: true }, '', url)
     }
     fromHistory = false
     morph = true
@@ -514,20 +516,21 @@ export async function start(): Promise<void> {
     }
     if (history.state?.case) history.back()
     else {
-      history.replaceState(null, '', `${location.pathname}${location.search}${mode === 'work' ? '#work' : ''}`)
+      history.replaceState(null, '', address.home(mode === 'work' ? '#work' : ''))
       void closeCase()
     }
   }
   async function closeCase() {
     if (!caseView.isOpen) return
     const i = caseView.index
+    address.title(null)
     covered = false
     sync()
     await caseView.close(() => origin(i))
     grid?.unzoom()
   }
   addEventListener('popstate', () => {
-    const i = fromHash()
+    const i = address.project()
     if (i < 0) void closeCase()
     else if (i !== caseView.index) {
       fromHistory = true
@@ -585,9 +588,9 @@ export async function start(): Promise<void> {
     }
   })
 
-  // ===== Start: tryb z adresu (…/#work, …/#about, …/#hotb26) albo hero =====
+  // ===== Start: tryb z adresu (…/#work, …/#about, …/hotb26/) albo hero =====
   const start = location.hash.slice(1)
-  const linked = fromHash()
+  const linked = address.project()
   if (linked >= 0 || start === 'work') {
     grid?.release(true)
     settle('work')
@@ -596,6 +599,7 @@ export async function start(): Promise<void> {
     scrollRest(start, false)
   } else settle('hero')
   if (linked >= 0) {
+    history.replaceState(history.state, '', address.of(linked)) // dawny link …/#hotb26 zamieniamy na nowy
     fromHistory = true
     morph = false
     grid?.focusOn(linked)

@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite'
+import { pages } from './pages.ts'
 
 export default defineConfig({
   // Ścieżki względne: zbudowana strona działa pod dowolnym adresem, także w podfolderze
   // (GitHub Pages: bumbot-hub.github.io/Portfolio/), a później pod własną domeną bez zmian.
-  // Strona nie ma podstron z własnym adresem (projekty to #nazwa), więc to wystarcza.
   base: './',
+  // Podstrony projektów (…/hotb26/) i sitemap.xml
+  plugins: [pages()],
 })

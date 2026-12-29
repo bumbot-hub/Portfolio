@@ -44,6 +44,53 @@ button {
   white-space: nowrap;
 }
 
+/* Prosta wersja treści dla wyszukiwarek i AI (pages.ts). Na ekranie tylko wtedy, gdy ktoś ma wyłączony JavaScript */
+.plain {
+  display: none;
+}
+@media (scripting: none) {
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  .plain {
+    display: block;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px var(--side);
+  }
+  .plain a {
+    color: var(--accent);
+  }
+  .plain img {
+    max-width: 100%;
+  }
+  .plain figure {
+    margin: 24px 0;
+  }
+  /* podstrona projektu: sam artykuł */
+  body:has(> .plain) > :not(.plain) {
+    display: none;
+  }
+  /* strona główna: warstwy jedna pod drugą */
+  .hero,
+  .work,
+  .rest,
+  .whead {
+    position: static !important;
+    display: block !important;
+  }
+  .stage,
+  .seg,
+  .tsw,
+  .pull,
+  #tag,
+  #cursor {
+    display: none !important;
+  }
+}
+
 /* ===== Pasek u góry: imię, podstrony, mail ===== */
 .bar {
   position: fixed;

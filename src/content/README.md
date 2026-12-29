@@ -21,7 +21,7 @@ export const project = {
 } satisfies ProjectMeta
 ```
 
-Projekt sam pojawi się w sekcji Work (w siatce i na liście) i jako pop-up po kliknięciu. Kolejność: najpierw `order` (1, 2, 3…), potem od najnowszego. Projekt 01 stoi na środku siatki i od niego startuje kamera, a kolejne układają się wokół niego, coraz dalej od środka. Kodu nie trzeba ruszać. Każdy projekt ma też własny link: adres strony + `#nazwa-folderu`, np. `…/#hotb26`. Projekt bez `cover.jpg` dostaje szary kafel (kolor zmienisz tokenem `--tile` w `src/style.css`).
+Projekt sam pojawi się w sekcji Work (w siatce i na liście) i jako pop-up po kliknięciu. Kolejność: najpierw `order` (1, 2, 3…), potem od najnowszego. Projekt 01 stoi na środku siatki i od niego startuje kamera, a kolejne układają się wokół niego, coraz dalej od środka. Kodu nie trzeba ruszać. Każdy projekt ma też własny link: adres strony + nazwa folderu, np. `…/hotb26/` (stary zapis `…/#hotb26` dalej działa). Podstrona z całym tekstem powstaje sama przy `npm run build` (`pages.ts`), więc projekt mogą przeczytać też wyszukiwarki i AI. Nie zmieniaj nazwy folderu po publikacji, bo zmieni się link. Projekt bez `cover.jpg` dostaje szary kafel (kolor zmienisz tokenem `--tile` w `src/style.css`).
 
 ## Pełne case study
 

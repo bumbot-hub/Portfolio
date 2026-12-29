@@ -34,13 +34,20 @@ export const project = {
       ],
     },
     {
+      title: 'Logo',
+      lead: 'A neuron that plugs in.',
+      text: [
+        'The end of the neuron slots into the letter I, the same way blocks connect in the editor.',
+      ],
+      images: [{ file: 'logo-board.png', alt: 'Neuron IDE logo, dark version, symbol, colour, font and clear space' }],
+    },
+    {
       title: 'Interface',
       lead: 'Built fast, now getting its own face.',
       text: [
         'The first version of the UI was built quickly to get the tool working. Now I’m giving it a character of its own, so it stops looking like every other AI-slop dashboard.',
       ],
       images: [
-        { file: 'logo.png', caption: 'Logo' },
         { file: 'editor.png', caption: 'Block editor' },
         { file: 'blocks.png', caption: 'Experiment blocks' },
       ],
