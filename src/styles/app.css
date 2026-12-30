@@ -584,13 +584,18 @@ nav {
 .one .hero {
   background: none;
 }
-/* treść hero widać w soczewce siatki (src/hero/layer.ts); HTML zostaje niewidoczny do klikania i dla czytników */
-.lit {
+/* treść hero i About widać w soczewce siatki (src/hero/layer.ts); HTML zostaje niewidoczny do klikania i dla czytników */
+.lit > * {
   opacity: 0;
 }
-.lit .btn,
-.lit .btn span {
+.lit :is(a, button, .btn span) {
   transition: none;
+}
+.lit :is(a, button) {
+  transform-origin: 0 0;
+}
+.lit :is(.links, .foot) a {
+  display: inline-block; /* zwykły link w tekście nie dałby się przesunąć */
 }
 .one .hero::before {
   display: none; /* kratkę rysuje prawdziwa siatka */
@@ -608,6 +613,10 @@ nav {
 }
 .one #hint {
   transition: none;
+}
+/* podpowiedź wchodzi, gdy projekty już dojechały */
+.one body.moved[data-mode='work'] #hint {
+  transition-delay: 0.8s;
 }
 /* płynnie dopiero od pierwszego przejścia (.moved), żeby nic nie mignęło przy wczytaniu strony */
 .one .moved :is(.whead, .vf, #hint) {

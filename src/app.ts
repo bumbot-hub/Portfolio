@@ -10,7 +10,7 @@
 import { projects } from './data/projects'
 import { buildAtlas, buildRows } from './grid/atlas'
 import { createGrid, type Grid, type Rect, type View } from './grid/grid'
-import { createHeroLayer, type HeroLayer } from './hero/layer'
+import { createLayer, type Layer } from './hero/layer'
 import { createNameLens, type NameLens } from './hero/name-lens'
 import { createAddress } from './lib/address'
 import { $ } from './lib/dom'
@@ -212,12 +212,15 @@ export async function start(): Promise<void> {
   }
   const one = !!grid // jeden wspólny ekran dla całej strony
   document.documentElement.classList.toggle('one', one)
-  // treść hero: na wspólnym ekranie rysuje ją soczewka siatki, a bez WebGL-owej siatki zostaje sama lupa na zdaniu
-  let heroLayer: HeroLayer | null = null
+  // treść hero i About: na wspólnym ekranie rysuje ją soczewka siatki, a bez WebGL-owej siatki zostaje sama lupa na zdaniu
+  let heroLayer: Layer | null = null
+  let restLayer: Layer | null = null
   let nameLens: NameLens | null = null
   if (grid) {
     const g = grid
-    heroLayer = createHeroLayer(heroEl.querySelector<HTMLElement>('.hx')!, $('hn'), (p) => g.setHero(p), (r) => g.heroRect(r))
+    heroLayer = createLayer(heroEl, $('hn'), (p) => g.setPage('hero', p), (r) => g.pageRect('hero', r))
+    // About i Contact mają na razie dwie wersje: zwykły tekst (domyślnie) i tekst w soczewce (?about=lens)
+    if (new URLSearchParams(location.search).get('about') === 'lens') restLayer = createLayer(restEl, null, (p) => g.setPage('rest', p), (r) => g.pageRect('rest', r))
   } else {
     try {
       nameLens = createNameLens($('hn'))
@@ -250,8 +253,10 @@ export async function start(): Promise<void> {
     grid.resize(w, h, dprNow())
     grid.place(0, workEl.offsetTop) // offsetTop nie liczy przesunięcia z animacji, więc to zawsze miejsce w spoczynku
     ruler.resize(w, h, dprNow())
+    grid.scroll(restEl.scrollTop)
     heroEl.style.transform = '' // rozmiar okna zmieniony w trakcie przejazdu: grid.resize właśnie go zakończył
     heroLayer?.draw()
+    restLayer?.draw()
   }
   function setView(v: View) {
     view = grid ? v : 'list'
@@ -274,6 +279,7 @@ export async function start(): Promise<void> {
     const id = ++themed
     nameLens?.setTheme()
     heroLayer?.draw()
+    restLayer?.draw()
     if (!grid) return
     const next = await buildAtlas(projects, maxTex)
     if (id !== themed) return // w międzyczasie ktoś przełączył jeszcze raz
@@ -442,11 +448,17 @@ export async function start(): Promise<void> {
     else heroEl.querySelector<HTMLElement>('.btn')?.focus({ preventScroll: true })
   }
 
-  restEl.addEventListener('scroll', () => grid?.scroll(restEl.scrollTop), { passive: true })
+  restEl.addEventListener('scroll', () => {
+    grid?.scroll(restEl.scrollTop)
+    restLayer?.aim()
+  }, { passive: true })
 
   // ===== Kółko, palec, linki =====
   const rowsEdge = grid ? null : edgeScroll(rowsEl, () => void goTo('hero'), () => void goTo('rest'), (d, p) => pullUI.set(d, p))
-  const restEdge = edgeScroll(restEl, () => void goTo('work'), null, (d, p) => pullUI.set(d, p))
+  const restEdge = edgeScroll(restEl, () => void goTo('work'), null, (d, p) => {
+    pullUI.set(d, p)
+    if (restLayer) grid?.tug(p * 36) // treść rysuje siatka, więc „guma” też jest po jej stronie
+  })
   addEventListener(
     'wheel',
     (e) => {
