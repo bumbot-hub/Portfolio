@@ -577,6 +577,36 @@ nav {
   transition: translate var(--dur-base) var(--ease-out); /* lekki „gumowy” odjazd na górze (src/app.ts) */
 }
 
+/* ===== Jeden ekran (.one, gdy działa WebGL): siatka z soczewką jest tłem całej strony, treść hero i About leży na niej ===== */
+.one .hero {
+  background: none;
+}
+.one .hero::before {
+  display: none; /* kratkę rysuje prawdziwa siatka */
+}
+.one .rest {
+  z-index: 3;
+  top: calc(var(--bar-h) + 23px); /* pod linijką */
+  padding-top: 0;
+}
+.one .rest.gone {
+  visibility: hidden;
+}
+.one .about {
+  border-top: 0;
+}
+.one #hint {
+  transition: none;
+}
+/* płynnie dopiero od pierwszego przejścia (.moved), żeby nic nie mignęło przy wczytaniu strony */
+.one .moved :is(.whead, .vf, #hint) {
+  transition: opacity var(--dur-base);
+}
+.one body:not([data-mode='work']) :is(.whead, #hint),
+.one body[data-mode='rest'] .vf {
+  opacity: 0;
+}
+
 /* ===== Podpowiedź przy brzegu: „↑ Home”, „↓ About”, „↑ Work”. --p (0–1) to jak mocno już pchasz ===== */
 .pull {
   --p: 0;

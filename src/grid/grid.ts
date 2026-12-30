@@ -3,6 +3,7 @@
 // a „przepchnięcie” za górny albo dolny brzeg prosi stronę o sąsiednią sekcję (hero albo About).
 // Ta sama scena pokazuje też listę: każdy projekt to prostokąt, który przy zmianie widoku przelatuje
 // z miejsca kafla w miejsce wiersza.
+// Hero i About leżą w tym samym świecie, nad projektami i pod nimi (Zone): przejście to przejazd kamery (travel).
 
 import type { Project } from '../data/types'
 import { reducedMotion as red } from '../lib/motion'
@@ -20,6 +21,8 @@ export interface Rect {
 }
 
 export type View = 'grid' | 'list'
+/** Gdzie jest kamera: na pustej siatce nad projektami, na projektach albo pod nimi. */
+export type Zone = 'hero' | 'work' | 'rest'
 
 export interface GridEvents {
   open(i: number): void // kliknięto projekt: pokaż go
@@ -30,6 +33,8 @@ export interface GridEvents {
   exit(dir: -1 | 1): void
   /** Jak mocno pcha za brzeg (0–1), do podpowiedzi „↑ Home” / „↓ About”. */
   pull(dir: -1 | 1, p: number): void
+  /** Klatka przejazdu: o ile px ekranu treść hero i About jest teraz od swojego miejsca (jedzie razem ze światem). */
+  travel(hero: number, rest: number): void
 }
 
 export interface Grid {
@@ -51,6 +56,10 @@ export interface Grid {
   setView(v: View, instant?: boolean): void
   /** Kółko myszy / gest na touchpadzie. */
   wheel(e: WheelEvent): void
+  /** Przejazd do innej strefy (instant: skok). Do projektów z hero wjeżdża na projekt 01, a z About od dołu. */
+  travel(to: Zone, instant?: boolean): Promise<void>
+  /** About przewinięte o tyle px: siatka w tle przesuwa się razem z tekstem. */
+  scroll(top: number): void
   /** Hero zasłania siatkę: kamera odjeżdża i mocno się wygina (instant: od razu). */
   hold(instant?: boolean): void
   /** Wejście z hero: kamera wraca do zwykłego widoku (instant: od razu). */
@@ -72,6 +81,9 @@ export interface Grid {
 
 const BASE_LENS = 0.8 // siła soczewki siatki w spoczynku
 const LIST_LENS = 0.1 // soczewka listy: dużo łagodniejsza, tytuły mają się dać szybko przeczytać
+const REST_LENS = 0.12 // soczewka pod About i Contact: prawie płasko, żeby tekst dobrze się czytało
+const TRIP_MS = 1100 // przejazd kamery do sąsiedniej strefy (hero ↔ About przez wszystkie projekty: dłużej)
+const TRIP_BEND = 0.35 // o ile mocniej soczewka wygina się w połowie przejazdu
 const START = { z: 0.5, k: 2.6 } // kamera pod hero: oddalona i mocno wygięta
 const GAP = 0.06 // margines wokół kafla, jako część szerokości komórki (ten sam jest w shaderze)
 const CELL_RATIO = ((1 - 2 * GAP) * TILE.h) / TILE.w + 2 * GAP // wysokość komórki / szerokość
@@ -105,6 +117,9 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
     view: 'grid' as View, m: 0, mt: 0, // widok i przejście między widokami (0 = siatka, 1 = lista)
     push: 0, pushDir: 0 as -1 | 0 | 1, wheelT: 0, pulling: 0 as -1 | 0 | 1,
   }
+  let zone: Zone = 'work'
+  let scrolled = 0 // przewinięcie About (px)
+  let trip: { from: Camera; to: Camera; t0: number; ms: number; done: () => void } | null = null
   let vw = 0, vh = 0, dpr = 1, left = 0, top = 0, sized = false, first = 0, visible = false
 
   /** Soczewka listy; na wąskim, wysokim ekranie jeszcze słabsza (tam soczewka liczy się od krótszego boku). */
@@ -137,6 +152,46 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
     let y0 = list.top + reach(vh / 2 - LIST_TOP), y1 = bottom - reach(vh / 2 - LIST_BOTTOM)
     if (y0 > y1) y0 = y1 = (y0 + y1) / 2 // cała lista mieści się na ekranie
     listEdge = { x0: list.cx, x1: list.cx, y0, y1 }
+  }
+
+  /** Wysokość kamery w strefie nad projektami i pod nimi: tak daleko, żeby żaden projekt nie wystawał zza brzegu kadru. */
+  function zoneY(z: 'hero' | 'rest') {
+    const p = vh / Math.min(vw, vh)
+    const reach = (k: number) => ((lensScale(p * p, k) * 1.12) / 2) * vh
+    const isList = s.view === 'list'
+    if (z === 'hero') return (isList ? list.top : edge.y0 - layout.ch / 2) - reach(BASE_LENS)
+    return (isList ? list.top + n * list.h : edge.y1 + layout.ch / 2) + reach(REST_LENS) + scrolled
+  }
+  /** Gdzie kamera ma stanąć w strefie. */
+  function spot(z: Zone, from: Zone): Camera {
+    if (z !== 'work') return { ox: cam.ox, oy: zoneY(z), z: 1, k: z === 'hero' ? BASE_LENS : REST_LENS }
+    const e = edges(), k = s.view === 'list' ? listLens() : BASE_LENS
+    if (from === 'rest') return { ox: clamp(cam.ox, e.x0, e.x1), oy: e.y1, z: 1, k }
+    const [ox, oy] = aim(0, s.view)
+    return { ox, oy, z: 1, k }
+  }
+  function land(c: Camera) {
+    Object.assign(cam, c)
+    s.tox = cam.ox
+    s.toy = cam.oy
+    s.tz = 1
+    s.fly = false
+    s.force = true
+    const done = trip?.done
+    trip = null
+    done?.()
+  }
+  /** Klatka przejazdu: ruch w górę albo w dół świata, w połowie drogi soczewka na chwilę się napina. */
+  function ride(now: number) {
+    if (!trip) return
+    const { from, to } = trip
+    const t = clamp((now - trip.t0) / trip.ms, 0, 1), p = easeInOut(t)
+    cam.ox = from.ox + (to.ox - from.ox) * p
+    cam.oy = from.oy + (to.oy - from.oy) * p
+    cam.z = from.z + (to.z - from.z) * p
+    cam.k = from.k + (to.k - from.k) * p + TRIP_BEND * Math.sin(Math.PI * p)
+    on.travel((zoneY('hero') - cam.oy) * cam.z, (zoneY('rest') - cam.oy) * cam.z)
+    if (t >= 1) land(to)
   }
 
   /** Prostokąt projektu i w docelowym widoku. */
@@ -230,7 +285,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
 
   // ===== Wskaźnik (mysz, dotyk, rysik) =====
   canvas.addEventListener('pointerdown', (e) => {
-    if (!visible || s.hold) return
+    if (!visible || s.hold || trip || zone !== 'work') return
     s.touch = e.pointerType !== 'mouse'
     try {
       canvas.setPointerCapture(e.pointerId)
@@ -352,6 +407,8 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
         cam.oy = list.top + (cam.oy - wasList.top) * k
         s.toy = list.top + (s.toy - wasList.top) * k
       }
+      if (trip) land({ ...trip.to, oy: zone === 'work' ? cam.oy : zoneY(zone) })
+      else if (zone !== 'work') land(spot(zone, zone))
     },
 
     place(l, t) {
@@ -378,6 +435,8 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       const dt = Math.min(50, now - (s.t || now)) / 16.67
       s.t = now
       const e = edges()
+      const still = !trip && zone === 'work' // kamerą steruje użytkownik
+      ride(now)
 
       // przejście siatka ↔ lista
       if (s.m !== s.mt) {
@@ -404,7 +463,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       }
       // brzegi: kamera za nimi wraca do prac (nie w trakcie kręcenia kółkiem, przelotu ani przy otwartym projekcie)
       const wheeling = now - s.wheelT < 140 || s.qx !== 0 || s.qy !== 0
-      if (!s.drag && !s.fly && !wheeling && s.open < 0) {
+      if (still && !s.drag && !s.fly && !wheeling && s.open < 0) {
         const tx = clamp(cam.ox, e.x0, e.x1), ty = clamp(cam.oy, e.y0, e.y1)
         const pull2 = red ? 1 : 1 - Math.pow(1 - 0.12, dt), brake = Math.pow(0.7, dt)
         if (Math.abs(tx - cam.ox) > 0.01) {
@@ -435,9 +494,11 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       // soczewka: między siatką a listą; im szybciej lecimy, tym mocniej się wygina; przy otwartym projekcie prawie płasko
       const me = easeInOut(s.m)
       const speed = red ? 0 : Math.min(0.55, Math.hypot(s.vx, s.vy) * cam.z * 0.014) * (1 - me * 0.7)
-      const kt = s.hold ? START.k : s.open >= 0 ? 0.05 : BASE_LENS + (listLens() - BASE_LENS) * me + speed
-      cam.k += (kt - cam.k) * (red ? 1 : 1 - Math.pow(1 - 0.06, dt))
-      if (Math.abs(kt - cam.k) < 1e-4) cam.k = kt
+      if (still) {
+        const kt = s.hold ? START.k : s.open >= 0 ? 0.05 : BASE_LENS + (listLens() - BASE_LENS) * me + speed
+        cam.k += (kt - cam.k) * (red ? 1 : 1 - Math.pow(1 - 0.06, dt))
+        if (Math.abs(kt - cam.k) < 1e-4) cam.k = kt
+      }
 
       boxes()
 
@@ -445,7 +506,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       const lx = s.mx - left, ly = s.my - top
       const inside = s.mx >= 0 && lx >= 0 && ly >= 0 && lx <= vw && ly <= vh
       if (s.open < 0) {
-        const h = visible && !s.hold && !s.drag && !s.touch && inside ? pick(lx, ly) : -1
+        const h = visible && still && !s.hold && !s.drag && !s.touch && inside ? pick(lx, ly) : -1
         if (h >= 0 && s.hc !== h) {
           s.hc = h
           s.ha = 0
@@ -499,7 +560,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
     },
 
     wheel(e) {
-      if (!visible || s.hold) return
+      if (!visible || s.hold || trip || zone !== 'work') return
       const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? vh : 1 // kółko liczone w liniach/stronach → piksele
       let dx = e.deltaX * unit, dy = e.deltaY * unit
       if (e.shiftKey && !dx) {
@@ -539,6 +600,29 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       s.qy += dy / cam.z
       s.vx = s.vy = 0
       on.interact()
+    },
+
+    travel(to, instant) {
+      const from = zone
+      zone = to
+      s.vx = s.vy = s.qx = s.qy = 0
+      s.fly = false
+      s.push = 0
+      s.pushDir = 0
+      const c = spot(to, from)
+      if (instant || red || !sized) {
+        land(c)
+        return Promise.resolve()
+      }
+      const far = from !== 'work' && to !== 'work'
+      return new Promise((done) => {
+        trip = { from: { ...cam }, to: c, t0: performance.now(), ms: far ? TRIP_MS * 1.5 : TRIP_MS, done }
+      })
+    },
+
+    scroll(top) {
+      scrolled = top
+      if (zone === 'rest' && !trip) cam.oy = zoneY('rest')
     },
 
     hold(instant) {

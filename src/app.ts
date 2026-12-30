@@ -1,5 +1,7 @@
 // Dyrygent: składa moduły w stronę i pilnuje trybów. Strona ma trzy warstwy jedna na drugiej:
 //   hero (główne zdanie z soczewką) → Work (siatka albo lista na cały ekran) → reszta (About, Contact, stopka).
+// Z WebGL (klasa .one na <html>) wszystkie trzy dzielą jeden ekran z soczewką: siatka jest zawsze w tle, a przejście
+// to przejazd kamery (grid.travel), z którym jedzie treść hero i About. Bez WebGL działa opisany niżej slider.
 // Między warstwami przechodzi się przesunięciem jak w sliderze: hero odjeżdża w górę, a Work wjeżdża
 // od dołu i kamera dojeżdża na środek siatki (projekt 01). Work i reszta przesuwają się tak samo. W Work kółko przesuwa projekty, a przepchnięcie kamery za górny
 // brzeg wraca do hero, za dolny prowadzi do About. Z góry About kółkiem w górę wraca się do Work.
@@ -207,6 +209,11 @@ export async function start(): Promise<void> {
         interact: () => hint.classList.add('off'),
         exit: (dir) => void goTo(dir < 0 ? 'hero' : 'rest'),
         pull: (dir, p) => pullUI.set(dir, p),
+        travel: (hero, rest) => {
+          heroEl.style.transform = `translateY(${hero}px)`
+          heroEl.style.clipPath = `inset(${Math.max(0, restEl.offsetTop - hero)}px 0 0)` // tekst chowa się pod linijką
+          restEl.style.transform = `translateY(${rest}px)`
+        },
       })
       grid.release(true) // zwykły widok od razu (bez wygięcia „pod hero”)
     }
@@ -214,6 +221,8 @@ export async function start(): Promise<void> {
     console.error(err)
     grid = null
   }
+  const one = !!grid // jeden wspólny ekran dla całej strony
+  document.documentElement.classList.toggle('one', one)
   if (import.meta.env.DEV) Object.assign(window, { __grid: grid }) // do podglądu w konsoli podczas pracy
   // lista z prawdziwymi miniaturami: tylko gdy przeglądarka nie ma WebGL (inaczej lista jest w siatce)
   const list = createList(rowsEl, projects, atlas.thumbs, (i) => showProject(i, list.thumbRect(i)))
@@ -301,13 +310,15 @@ export async function start(): Promise<void> {
     mode = m
     heroEl.classList.toggle('gone', m !== 'hero')
     heroEl.classList.remove('holed')
-    workEl.classList.toggle('up', m === 'rest')
+    workEl.classList.toggle('up', m === 'rest' && !one)
+    restEl.classList.toggle('gone', one && m !== 'rest')
+    heroEl.style.transform = restEl.style.transform = heroEl.style.clipPath = ''
     heroEl.inert = m !== 'hero'
     workEl.inert = m !== 'work'
     restEl.inert = m !== 'rest'
     document.body.dataset.mode = m
     document.body.classList.toggle('named', m !== 'hero') // imię w pasku tylko wtedy, gdy nie widać dużego imienia
-    gridOn = m === 'work'
+    gridOn = one || m === 'work'
     sync()
     pullUI.clear()
     if (m === 'work') pullUI.label('Home', 'About')
@@ -318,7 +329,7 @@ export async function start(): Promise<void> {
   /** Przewija resztę strony do sekcji (null = na samą górę). */
   function scrollRest(id: string | null, smooth: boolean) {
     const el = id ? document.getElementById(id) : null
-    const bar = workEl.offsetTop // Work zaczyna się tuż pod paskiem
+    const bar = one ? 0 : workEl.offsetTop // Work zaczyna się tuż pod paskiem
     restEl.scrollTo({ top: el ? Math.max(0, el.offsetTop - bar) : 0, behavior: smooth && !red ? 'smooth' : 'instant' })
   }
 
@@ -379,13 +390,19 @@ export async function start(): Promise<void> {
     let done: (() => void) | null = null
 
     if (next === 'rest') scrollRest(anchor ?? null, false)
-    if (prev === 'hero') {
+    if (grid) {
+      // jeden ekran: kamera przejeżdża, a treść hero i About jedzie razem z nią (zdarzenie travel)
+      grid.scroll(restEl.scrollTop)
+      heroEl.classList.toggle('gone', prev !== 'hero' && next !== 'hero')
+      restEl.classList.toggle('gone', prev !== 'rest' && next !== 'rest')
+      document.body.classList.add('moved')
+      document.body.dataset.mode = next // przełącznik widoku i narożniki od razu gasną albo wracają
+      document.body.classList.toggle('named', next !== 'hero')
+      await grid.travel(next)
+    } else if (prev === 'hero') {
       // pod hero czeka Work albo reszta strony; hero odjeżdża w górę, a ona wjeżdża od dołu
       workEl.classList.toggle('up', next === 'rest')
       if (next === 'work') {
-        // kamera startuje przy górnym brzegu i w trakcie przesunięcia dojeżdża na środek, do projektu 01
-        grid?.arrive(-1)
-        grid?.focusOn(0, true)
         rowsEl.scrollTop = 0
         gridOn = true
         sync()
@@ -397,8 +414,7 @@ export async function start(): Promise<void> {
     } else if (prev === 'work') {
       done = await slide(true) // Work → reszta
     } else {
-      // reszta → Work: kamera stoi przy dolnym brzegu, bo przyszliśmy z dołu
-      grid?.arrive(1)
+      // reszta → Work
       gridOn = true
       sync()
       done = await slide(false)
@@ -416,6 +432,8 @@ export async function start(): Promise<void> {
     else if (next === 'rest') restEl.focus({ preventScroll: true })
     else heroEl.querySelector<HTMLElement>('.btn')?.focus({ preventScroll: true })
   }
+
+  restEl.addEventListener('scroll', () => grid?.scroll(restEl.scrollTop), { passive: true })
 
   // ===== Kółko, palec, linki =====
   const rowsEdge = grid ? null : edgeScroll(rowsEl, () => void goTo('hero'), () => void goTo('rest'), (d, p) => pullUI.set(d, p))
@@ -592,12 +610,16 @@ export async function start(): Promise<void> {
   const start = location.hash.slice(1)
   const linked = address.project()
   if (linked >= 0 || start === 'work') {
-    grid?.release(true)
     settle('work')
   } else if (start === 'about' || start === 'contact') {
     settle('rest')
     scrollRest(start, false)
-  } else settle('hero')
+    grid?.scroll(restEl.scrollTop)
+    void grid?.travel('rest', true)
+  } else {
+    settle('hero')
+    void grid?.travel('hero', true)
+  }
   if (linked >= 0) {
     history.replaceState(history.state, '', address.of(linked)) // dawny link …/#hotb26 zamieniamy na nowy
     fromHistory = true
