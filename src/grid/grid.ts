@@ -422,7 +422,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
         on.interact()
       }
       const e2 = edges()
-      const mx = resist(cam.ox, -dx / cam.z, e2.x0, e2.x1)
+      const mx = s.view === 'list' ? 0 : resist(cam.ox, -dx / cam.z, e2.x0, e2.x1) // lista jeździ tylko w górę i w dół
       const my = resist(cam.oy, -dy / cam.z, e2.y0, e2.y1)
       cam.ox += mx
       cam.oy += my
@@ -677,6 +677,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
         dx = dy // Shift + kółko: w bok
         dy = 0
       }
+      if (s.view === 'list') dx = 0 // lista jeździ tylko w górę i w dół
       if (s.open >= 0) on.close()
       s.fly = false
       const now = performance.now()

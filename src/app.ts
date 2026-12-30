@@ -290,7 +290,9 @@ export async function start(): Promise<void> {
   })
   new ResizeObserver(() => measure()).observe(stage)
   measure()
-  setView('grid') // zawsze od siatki, też na telefonie; lista jest pod ☰
+  // telefon (też obrócony) zaczyna od listy, większe ekrany od siatki; przełącznik jest w rogu
+  const phone = matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 500px)').matches
+  setView(phone ? 'list' : 'grid')
 
   // ===== Tryby i przejścia =====
   const address = createAddress(projects.map((p) => p.slug))
