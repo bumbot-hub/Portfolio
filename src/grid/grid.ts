@@ -265,9 +265,10 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
   }
   /** Gdzie kamera ma stanąć w strefie. */
   function spot(z: Zone, from: Zone): Camera {
-    if (z !== 'work') return { ox: z === 'hero' ? aim(0, s.view)[0] : cam.ox, oy: zoneY(z), z: 1, k: z === 'hero' ? BASE_LENS : REST_LENS }
+    if (z !== 'work') return { ox: aim(0, s.view)[0], oy: zoneY(z), z: 1, k: z === 'hero' ? BASE_LENS : REST_LENS }
     const e = edges(), k = s.view === 'list' ? listLens() : BASE_LENS
-    if (from === 'rest') return { ox: clamp(cam.ox, e.x0, e.x1), oy: e.y1, z: 1, k }
+    // siatka: z obu stron na środkowy projekt; lista: z About na jej koniec, żeby nie przelatywać wszystkich wierszy
+    if (from === 'rest' && s.view === 'list') return { ox: clamp(cam.ox, e.x0, e.x1), oy: e.y1, z: 1, k }
     const [ox, oy] = aim(0, s.view)
     return { ox, oy, z: 1, k }
   }
