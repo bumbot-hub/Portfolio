@@ -42,6 +42,11 @@ uniform float uRowCols;
 uniform vec4 uThumb;      // miniatura w wierszu (0–1): lewo, góra, prawo, dół
 uniform vec3 uBg;
 uniform vec3 uAccent;
+uniform vec3 uInk;
+uniform sampler2D uHero;  // treść hero (src/hero/layer.ts), kolory przemnożone przez alfę
+uniform vec4 uHeroBox;    // gdzie leży, zanim ją wygniemy: lewo, góra, szerokość, wysokość (px CSS od środka kadru)
+uniform vec4 uHeroLens;   // siła jej soczewki, skala, o ile px odjechała, 1 = widać ją
+uniform vec4 uBall;       // lupa pod kursorem: środek (jak p), promień, siła
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -131,6 +136,20 @@ vec3 scene(vec2 p) {
   return mix(col, c, has);
 }
 
+// Treść hero w punkcie p. Ta sama soczewka co siatka, tylko łagodniejsza, żeby zdanie dało się przeczytać.
+vec4 hero(vec2 p) {
+  vec2 d = p - uBall.xy;
+  float br = length(d) / max(uBall.z, 1e-4);
+  if (br < 1.0) p = uBall.xy + d * (1.0 - uBall.w * (1.0 - br * br));
+  float r2 = dot(p, p);
+  vec2 q = p * (1.0 + uHeroLens.x * r2 + 0.35 * uHeroLens.x * uHeroLens.x * r2 * r2);
+  float s = 0.5 * min(uRes.x, uRes.y) / uDpr;
+  vec2 f = (vec2(q.x, -q.y) * s + vec2(0.0, uHeroLens.z)) / uHeroLens.y;
+  vec2 uv = (f - uHeroBox.xy) / uHeroBox.zw;
+  vec2 in2 = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+  return texture2D(uHero, uv) * in2.x * in2.y;
+}
+
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * min(uRes.x, uRes.y));
   // aberracja chromatyczna: czerwony próbkowany odrobinę dalej od środka, niebieski bliżej
@@ -139,6 +158,14 @@ void main() {
   vec3 c = vec3(scene(p * (1.0 + ab)).r, scene(p).g, scene(p * (1.0 - ab)).b);
   float v = smoothstep(2.3, 0.6, length(p));                                // winieta
   c = mix(c * mix(0.12, 1.0, v), mix(uBg * 0.88, c, mix(0.3, 1.0, v)), uLight);
+  if (uHeroLens.w > 0.5) {
+    // lekkie rozszczepienie kolorów na literach, mocniejsze przy brzegach i w lupie
+    float ha = 0.001 * min(dot(p, p), 1.2) * (1.0 + 3.0 * uHeroLens.x);
+    vec4 hr = hero(p * (1.0 + ha)), hg = hero(p), hb = hero(p * (1.0 - ha));
+    c = c * (1.0 - vec3(hr.a, hg.a, hb.a)) + vec3(hr.r, hg.g, hb.b);
+    float rim = abs(length(p - uBall.xy) - uBall.z) * 0.5 * min(uRes.x, uRes.y);
+    c = mix(c, uInk, (1.0 - smoothstep(0.0, 1.6, rim)) * step(1e-3, uBall.z) * uBall.w * 1.4 * (1.0 - hg.a));
+  }
   c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 91.0) - 0.5) * 0.015;   // ziarno filmu (słabe: przy okazji maskuje schodki w ciemnych przejściach)
   gl_FragColor = vec4(c, 1.0);
 }
@@ -147,6 +174,7 @@ void main() {
 export interface Palette {
   bg: [number, number, number]
   accent: [number, number, number]
+  ink: [number, number, number]
   light: boolean
 }
 
@@ -164,6 +192,8 @@ export interface FrameUniforms {
   hoverAmt: number
   morph: number
   focus: number
+  heroLens: [number, number, number, number]
+  ball: [number, number, number, number]
 }
 
 export interface Renderer {
@@ -171,6 +201,8 @@ export interface Renderer {
   resize(width: number, height: number): void
   /** Nowy atlas wierszy listy (po zmianie szerokości ekranu). */
   setRows(rows: Rows): void
+  /** Obrazek z treścią hero i jego miejsce (px CSS od środka kadru). */
+  setHero(canvas: HTMLCanvasElement, box: [number, number, number, number]): void
   /** Nowe kolory i atlas kafli (po zmianie motywu). */
   setTheme(atlas: Atlas, colors: Palette): void
 }
@@ -230,6 +262,7 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
     gl.uniform1f(u('uCols'), a.cols)
     gl.uniform3f(u('uBg'), ...c.bg)
     gl.uniform3f(u('uAccent'), ...c.accent)
+    gl.uniform3f(u('uInk'), ...c.ink)
     gl.uniform1f(u('uLight'), c.light ? 1 : 0)
   }
   setTheme(atlas, colors)
@@ -248,14 +281,34 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
   }
   setRows(rows)
 
+  // treść hero: osobna tekstura bez mipmap (dowolny rozmiar)
+  let heroTex: WebGLTexture | null = null
+  gl.uniform1i(u('uHero'), 2)
+  function setHero(canvas: HTMLCanvasElement, box: [number, number, number, number]) {
+    gl.activeTexture(gl.TEXTURE2)
+    if (!heroTex) {
+      heroTex = gl.createTexture()
+      gl.bindTexture(gl.TEXTURE_2D, heroTex)
+      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR)
+      for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)
+    }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.uniform4f(u('uHeroBox'), ...box)
+  }
+
   const loc = {
     res: u('uRes'), dpr: u('uDpr'), offset: u('uOffset'), zoom: u('uZoom'), lens: u('uLens'), cell: u('uCell'),
     time: u('uTime'), focus: u('uFocus'), rect: u('uRect'), hover: u('uHover'), hoverAmt: u('uHoverAmt'), morph: u('uMorph'),
+    heroLens: u('uHeroLens'), ball: u('uBall'),
   }
 
   return {
     setRows,
     setTheme,
+    setHero,
     resize(width, height) {
       gl.viewport(0, 0, width, height)
       gl.uniform2f(loc.res, width, height)
@@ -272,6 +325,8 @@ export function createRenderer(gl: WebGLRenderingContext, atlas: Atlas, rows: Ro
       gl.uniform1f(loc.hover, f.hover)
       gl.uniform1f(loc.hoverAmt, f.hoverAmt)
       gl.uniform1f(loc.morph, f.morph)
+      gl.uniform4f(loc.heroLens, ...f.heroLens)
+      gl.uniform4f(loc.ball, ...f.ball)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
   }

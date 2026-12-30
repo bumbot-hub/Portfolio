@@ -274,7 +274,8 @@ nav {
 .hx {
   position: relative;
   width: 100%;
-  padding-left: clamp(8px, 5vw, 96px); /* tekst hero dalej od brzegu niż pasek u góry */
+  --in: clamp(8px, 5vw, 96px);
+  padding-left: var(--in); /* tekst hero dalej od brzegu niż pasek u góry */
 }
 /* główne zdanie: kim jestem i dla kogo (imię jest w pasku) */
 .hn {
@@ -303,6 +304,8 @@ nav {
 }
 .hcta {
   display: flex;
+  justify-content: center;
+  margin-left: calc(-1 * var(--in)); /* przycisk na środku ekranu, nie na środku wciętego tekstu */
   flex-wrap: wrap;
   gap: 12px;
 }
@@ -580,6 +583,14 @@ nav {
 /* ===== Jeden ekran (.one, gdy działa WebGL): siatka z soczewką jest tłem całej strony, treść hero i About leży na niej ===== */
 .one .hero {
   background: none;
+}
+/* treść hero widać w soczewce siatki (src/hero/layer.ts); HTML zostaje niewidoczny do klikania i dla czytników */
+.lit {
+  opacity: 0;
+}
+.lit .btn,
+.lit .btn span {
+  transition: none;
 }
 .one .hero::before {
   display: none; /* kratkę rysuje prawdziwa siatka */

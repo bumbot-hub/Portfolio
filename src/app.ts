@@ -10,6 +10,7 @@
 import { projects } from './data/projects'
 import { buildAtlas, buildRows } from './grid/atlas'
 import { createGrid, type Grid, type Rect, type View } from './grid/grid'
+import { createHeroLayer, type HeroLayer } from './hero/layer'
 import { createNameLens, type NameLens } from './hero/name-lens'
 import { createAddress } from './lib/address'
 import { $ } from './lib/dom'
@@ -171,17 +172,6 @@ export async function start(): Promise<void> {
   setupContact()
   await fontsReady()
 
-  let nameLens: NameLens | null = null
-  try {
-    nameLens = createNameLens($('hn'))
-  } catch (err) {
-    console.error(err)
-  }
-  if (nameLens) {
-    const nl = nameLens
-    new ResizeObserver(() => nl.layout()).observe($('hn'))
-  }
-
   const heroEl = $('top'), workEl = $('work'), restEl = $('rest')
   const canvas = $<HTMLCanvasElement>('gl'), stage = $('stage'), rowsEl = $('rows'), hint = $('hint')
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
@@ -211,7 +201,6 @@ export async function start(): Promise<void> {
         pull: (dir, p) => pullUI.set(dir, p),
         travel: (hero, rest) => {
           heroEl.style.transform = `translateY(${hero}px)`
-          heroEl.style.clipPath = `inset(${Math.max(0, restEl.offsetTop - hero)}px 0 0)` // tekst chowa się pod linijką
           restEl.style.transform = `translateY(${rest}px)`
         },
       })
@@ -223,6 +212,23 @@ export async function start(): Promise<void> {
   }
   const one = !!grid // jeden wspólny ekran dla całej strony
   document.documentElement.classList.toggle('one', one)
+  // treść hero: na wspólnym ekranie rysuje ją soczewka siatki, a bez WebGL-owej siatki zostaje sama lupa na zdaniu
+  let heroLayer: HeroLayer | null = null
+  let nameLens: NameLens | null = null
+  if (grid) {
+    const g = grid
+    heroLayer = createHeroLayer(heroEl.querySelector<HTMLElement>('.hx')!, $('hn'), (p) => g.setHero(p), (r) => g.heroRect(r))
+  } else {
+    try {
+      nameLens = createNameLens($('hn'))
+    } catch (err) {
+      console.error(err)
+    }
+    if (nameLens) {
+      const nl = nameLens
+      new ResizeObserver(() => nl.layout()).observe($('hn'))
+    }
+  }
   if (import.meta.env.DEV) Object.assign(window, { __grid: grid }) // do podglądu w konsoli podczas pracy
   // lista z prawdziwymi miniaturami: tylko gdy przeglądarka nie ma WebGL (inaczej lista jest w siatce)
   const list = createList(rowsEl, projects, atlas.thumbs, (i) => showProject(i, list.thumbRect(i)))
@@ -244,6 +250,8 @@ export async function start(): Promise<void> {
     grid.resize(w, h, dprNow())
     grid.place(0, workEl.offsetTop) // offsetTop nie liczy przesunięcia z animacji, więc to zawsze miejsce w spoczynku
     ruler.resize(w, h, dprNow())
+    heroEl.style.transform = '' // rozmiar okna zmieniony w trakcie przejazdu: grid.resize właśnie go zakończył
+    heroLayer?.draw()
   }
   function setView(v: View) {
     view = grid ? v : 'list'
@@ -265,6 +273,7 @@ export async function start(): Promise<void> {
   createTheme(async () => {
     const id = ++themed
     nameLens?.setTheme()
+    heroLayer?.draw()
     if (!grid) return
     const next = await buildAtlas(projects, maxTex)
     if (id !== themed) return // w międzyczasie ktoś przełączył jeszcze raz
@@ -312,7 +321,7 @@ export async function start(): Promise<void> {
     heroEl.classList.remove('holed')
     workEl.classList.toggle('up', m === 'rest' && !one)
     restEl.classList.toggle('gone', one && m !== 'rest')
-    heroEl.style.transform = restEl.style.transform = heroEl.style.clipPath = ''
+    heroEl.style.transform = restEl.style.transform = ''
     heroEl.inert = m !== 'hero'
     workEl.inert = m !== 'work'
     restEl.inert = m !== 'rest'

@@ -20,6 +20,14 @@ export interface Rect {
   h: number
 }
 
+/** Treść hero narysowana na płasko; prostokąty w px okna. */
+export interface HeroPicture {
+  canvas: HTMLCanvasElement
+  box: Rect
+  head: Rect // główne zdanie: nad nim działa lupa
+  ball: number // promień lupy (px)
+}
+
 export type View = 'grid' | 'list'
 /** Gdzie jest kamera: na pustej siatce nad projektami, na projektach albo pod nimi. */
 export type Zone = 'hero' | 'work' | 'rest'
@@ -60,6 +68,10 @@ export interface Grid {
   travel(to: Zone, instant?: boolean): Promise<void>
   /** About przewinięte o tyle px: siatka w tle przesuwa się razem z tekstem. */
   scroll(top: number): void
+  /** Treść hero, która ma się wyginać razem z siatką. */
+  setHero(p: HeroPicture): void
+  /** Gdzie w oknie wypada po wygięciu prostokąt z treści hero. */
+  heroRect(r: Rect): Rect
   /** Hero zasłania siatkę: kamera odjeżdża i mocno się wygina (instant: od razu). */
   hold(instant?: boolean): void
   /** Wejście z hero: kamera wraca do zwykłego widoku (instant: od razu). */
@@ -81,7 +93,10 @@ export interface Grid {
 
 const BASE_LENS = 0.8 // siła soczewki siatki w spoczynku
 const LIST_LENS = 0.1 // soczewka listy: dużo łagodniejsza, tytuły mają się dać szybko przeczytać
-const REST_LENS = 0.12 // soczewka pod About i Contact: prawie płasko, żeby tekst dobrze się czytało
+const REST_LENS = 0.24 // soczewka pod About i Contact: łagodniejsza, żeby tekst dobrze się czytało
+const HERO_BEND = 0.46 // jak mocno wygięty jest tekst hero w spoczynku (przy najdalszym rogu; 0 = płasko)
+const HERO_PULL = 0.6 // jaka część soczewki siatki wciąga tekst hero, gdy odjeżdża
+const BALL_ZOOM = 1.32 // powiększenie w lupie pod kursorem
 const TRIP_MS = 1100 // przejazd kamery do sąsiedniej strefy (hero ↔ About przez wszystkie projekty: dłużej)
 const TRIP_BEND = 0.35 // o ile mocniej soczewka wygina się w połowie przejazdu
 const START = { z: 0.5, k: 2.6 } // kamera pod hero: oddalona i mocno wygięta
@@ -103,7 +118,7 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
   let edge = bounds(layout) // dokąd może dojechać środek kadru w siatce (przeliczane przy zmianie rozmiaru)
   let listEdge = { ...edge } // to samo dla listy
   const cam: Camera = red ? { ox: 0, oy: 0, z: 1, k: BASE_LENS } : { ox: 0, oy: 0, ...START }
-  const palette = () => ({ bg: rgb01(token('--bg')), accent: rgb01(token('--accent')), light: isLight() })
+  const palette = () => ({ bg: rgb01(token('--bg')), accent: rgb01(token('--accent')), ink: rgb01(token('--ink')), light: isLight() })
   const renderer = createRenderer(gl, atlas, rows, n, palette())
   let thumb = rows.thumb, rowRatio = rows.ratio
   const rects = new Float32Array(4 * n) // prostokąty projektów w tej klatce (dla shadera i trafień kursorem)
@@ -154,10 +169,53 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
     listEdge = { x0: list.cx, x1: list.cx, y0, y1 }
   }
 
+  // treść hero: jej soczewka w spoczynku, skala (żeby lewy brzeg zdania został na marginesie strony) i lupa
+  let pic: HeroPicture | null = null
+  let heroK = 0, heroC = 1
+  const ball = { x: 0, y: 0, on: 0 }
+  function fitHero() {
+    if (!pic || !sized) return
+    const cx = left + vw / 2, cy = top + vh / 2, sc = 0.5 * Math.min(vw, vh)
+    const far = (r: Rect) => Math.max((r.x - cx) ** 2, (r.x + r.w - cx) ** 2) + Math.max((r.y - cy) ** 2, (r.y + r.h - cy) ** 2)
+    const h = pic.head
+    // na szerokim ekranie tekst leży daleko od środka, więc wyginamy go słabiej (inaczej lewa strona robi się za mała)
+    const wide = clamp(0.3 + (0.6 * vh) / vw, 0, 1)
+    heroK = Math.min(BASE_LENS, (HERO_BEND * wide) / Math.max(far(pic.box) / sc ** 2, 0.2))
+    heroC = lensScale(((h.x - cx) ** 2 + (h.y + h.h / 2 - cy) ** 2) / sc ** 2, heroK)
+    renderer.setHero(pic.canvas, [pic.box.x - cx, pic.box.y - cy, pic.box.w, pic.box.h])
+    s.force = true
+  }
+  /** Soczewka treści hero w tej klatce. Im dalej odjechała, tym mocniej wciąga ją soczewka siatki. */
+  function heroLens(): [number, number, number, number] {
+    const gone = (cam.oy - zoneY('hero')) * cam.z, on = pic && (zone === 'hero' || trip) && gone < vh * 1.5
+    const u = clamp(gone / (vh * 0.8), 0, 1)
+    return [heroK + (Math.max(heroK, cam.k * HERO_PULL) - heroK) * u * u, heroC, gone * heroC, on ? 1 : 0]
+  }
+  /** Lupa pod kursorem: dogania kursor, włącza się tylko nad zdaniem. */
+  function moveBall(dt: number): [number, number, number, number] {
+    if (!pic || red) return [0, 0, 0, 0]
+    const h = grid.heroRect(pic.head), pad = pic.ball * 0.6
+    const want = zone === 'hero' && !trip && !s.touch && s.mx > h.x - pad && s.mx < h.x + h.w + pad && s.my > h.y - pad && s.my < h.y + h.h + pad ? 1 : 0
+    const a = 1 - Math.pow(0.78, dt)
+    if (ball.on < 0.02) {
+      ball.x = s.mx
+      ball.y = s.my
+    }
+    ball.x += (s.mx - ball.x) * a
+    ball.y += (s.my - ball.y) * a
+    ball.on += (want - ball.on) * (1 - Math.pow(0.84, dt))
+    if (Math.abs(want - ball.on) < 0.002) ball.on = want
+    if (!ball.on) return [0, 0, 0, 0]
+    const sc = 0.5 * Math.min(vw, vh), e = 1 - (1 - ball.on) ** 3
+    return [(ball.x - left - vw / 2) / sc, -(ball.y - top - vh / 2) / sc, (pic.ball * e) / sc, (1 - 1 / BALL_ZOOM) * e]
+  }
+
   /** Wysokość kamery w strefie nad projektami i pod nimi: tak daleko, żeby żaden projekt nie wystawał zza brzegu kadru. */
   function zoneY(z: 'hero' | 'rest') {
     const p = vh / Math.min(vw, vh)
-    const reach = (k: number) => ((lensScale(p * p, k) * 1.12) / 2) * vh
+    // w rogach soczewka sięga dalej niż na środku krawędzi, stąd zapas w bok
+    const side = Math.min(1, vw / vh / 2) ** 2
+    const reach = (k: number) => ((lensScale(p * p + side, k) * 1.12) / 2) * vh
     const isList = s.view === 'list'
     if (z === 'hero') return (isList ? list.top : edge.y0 - layout.ch / 2) - reach(BASE_LENS)
     return (isList ? list.top + n * list.h : edge.y1 + layout.ch / 2) + reach(REST_LENS) + scrolled
@@ -523,7 +581,8 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
 
       if (!visible) return false
       // rysujemy tylko wtedy, gdy coś się zmieniło (w spoczynku karta graficzna odpoczywa)
-      const key = [cam.ox, cam.oy, cam.z, cam.k, s.ha, s.hc, s.m].map((v) => v.toFixed(3)).join()
+      const lensed = heroLens(), glass = moveBall(dt)
+      const key = [cam.ox, cam.oy, cam.z, cam.k, s.ha, s.hc, s.m, ...glass].map((v) => v.toFixed(3)).join()
       if (key === s.last && !s.force) return false
       s.last = key
       s.force = false
@@ -536,6 +595,8 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
         hoverAmt: s.ha,
         morph: s.m,
         focus: Math.min(1, BASE_LENS * 2.6) * (1 - me * 0.5),
+        heroLens: lensed,
+        ball: glass,
       })
       return true
     },
@@ -618,6 +679,23 @@ export function createGrid(canvas: HTMLCanvasElement, gl: WebGLRenderingContext,
       return new Promise((done) => {
         trip = { from: { ...cam }, to: c, t0: performance.now(), ms: far ? TRIP_MS * 1.5 : TRIP_MS, done }
       })
+    },
+
+    setHero(p) {
+      pic = p
+      fitHero()
+    },
+    heroRect(r) {
+      const cx = left + vw / 2, cy = top + vh / 2, flat = { ox: 0, oy: 0, z: 1, k: heroK }
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+      for (const [x, y] of [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]] as const) {
+        const [px, py] = toScreen((x - cx) * heroC, (y - cy) * heroC, vw, vh, flat)
+        x0 = Math.min(x0, px)
+        x1 = Math.max(x1, px)
+        y0 = Math.min(y0, py)
+        y1 = Math.max(y1, py)
+      }
+      return { x: x0 + left, y: y0 + top, w: x1 - x0, h: y1 - y0 }
     },
 
     scroll(top) {
