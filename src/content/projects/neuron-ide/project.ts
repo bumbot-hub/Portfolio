@@ -37,9 +37,26 @@ export const project = {
       title: 'Logo',
       lead: 'A neuron that plugs in.',
       text: [
-        'The end of the neuron slots into the letter I, the same way blocks connect in the editor.',
+        'I started from drawings of neurons and tried different shapes and endings for the branches. Then I looked for a way to connect the cell with the name.',
+        'In the final logo the end of the neuron slots into the letter I, the same way blocks connect in the editor.',
       ],
-      images: [{ file: 'logo-board.png', alt: 'Neuron IDE logo, dark version, symbol, colour, font and clear space' }],
+      images: [
+        { file: 'logo-board.webp', alt: 'Neuron IDE logo on dark and light backgrounds, the symbol, primary colour #7662E9 and the Outfit typeface' },
+        { file: 'logo-concept.webp', alt: 'From reference drawings of neurons, through sketches of the shape and the connection, to the final logo' },
+        { file: 'logo-rules.png', alt: 'Logo construction and clear space, based on the width of the letter I' },
+      ],
+    },
+    {
+      title: 'Design system',
+      lead: 'Every colour and typeface has a job.',
+      text: [
+        'Outfit is for headings, Atkinson Hyperlegible Next for the interface, and JetBrains Mono for numbers and code.',
+        'Blocks are coloured by what they do: control flow, stimulus, participant response, or input and output. Purple marks buttons, connections and whatever is selected.',
+      ],
+      images: [
+        { file: 'colors.webp', alt: 'Colour palette: backgrounds, borders, text, accent, error, warning, success and four block categories' },
+        { file: 'typography.webp', alt: 'Type scale from headings to code, and the three typefaces: Outfit, Atkinson Hyperlegible Next and JetBrains Mono' },
+      ],
     },
     {
       title: 'Interface',
