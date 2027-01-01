@@ -775,6 +775,45 @@ body[data-mode='rest'] .pull.up {
   color: var(--accent);
 }
 
+/* Contact ze stopką: ostatnia plansza, pełny kolor na całą szerokość. Kolory w środku są odwrócone (ciemne na limonce).
+   Wersja w soczewce (?about=lens, .lit) zostaje na siatce. */
+.rest:not(.lit) :is(.contact, .foot) {
+  --bg: var(--plate);
+  --ink: #0a0a0b;
+  --dim: #2c3311;
+  --accent: #0a0a0b;
+  --line: rgb(10 10 11 / 0.25);
+  background: var(--plate);
+  color: var(--ink);
+}
+.rest:not(.lit) .about {
+  padding-bottom: clamp(96px, 16vh, 180px);
+}
+/* razem ze stopką wypełnia cały ekran */
+.rest:not(.lit) .contact {
+  --foot-h: 76px;
+  min-height: calc(100vh - var(--bar-h) - 23px - var(--foot-h));
+  min-height: calc(100dvh - var(--bar-h) - 23px - var(--foot-h));
+  align-content: center;
+}
+.rest:not(.lit) :is(.em, .links, .foot) a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+.rest:not(.lit) .contact .btn.outline {
+  border-color: var(--ink);
+}
+.rest:not(.lit) .contact .btn.outline:hover {
+  background: var(--ink);
+  color: var(--plate);
+}
+/* limonkowy krzyżyk zniknąłby na limonce */
+body:has(.rest:not(.lit) :is(.contact, .foot):hover) #cursor i {
+  --accent: #0a0a0b;
+  filter: none;
+}
+
 /* ===== Kursor: krzyżyk zamiast strzałki (tylko przy myszy) ===== */
 #cursor {
   display: none;
@@ -2365,6 +2404,9 @@ figcaption {
   }
   .foot {
     flex-direction: column;
+  }
+  .rest:not(.lit) .contact {
+    --foot-h: 108px; /* stopka w dwóch wierszach */
   }
 }
 @media (prefers-reduced-motion: reduce) {
