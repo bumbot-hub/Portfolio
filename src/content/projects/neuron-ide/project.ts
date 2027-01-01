@@ -22,7 +22,7 @@ export const project = {
       title: 'Context',
       lead: 'Almost the same code, over and over.',
       text: [
-        'In the scientific club, every new EEG experiment meant writing nearly the same code again. Neuron IDE turns the steps of an experiment into blocks you snap together, so researchers can focus on the science instead of the syntax.',
+        'In the scientific club, every new EEG experiment meant writing nearly the same code again. Neuron IDE turns the steps of an experiment into blocks you snap together, so researchers can focus on the science instead of the syntax. The idea was mine, and I’ve been designing it from the start.',
         'It starts as a tool for KN Neuron, and the goal is to share it with the wider neuroscience community.',
       ],
     },
@@ -60,9 +60,9 @@ export const project = {
     },
     {
       title: 'Interface',
-      lead: 'Built fast, now getting its own face.',
+      lead: 'Growing with the tool.',
       text: [
-        'The first version of the UI was built quickly to get the tool working. Now I’m giving it a character of its own, so it stops looking like every other AI-slop dashboard.',
+        'I’ve designed the interface from the first idea. As the tool grew, I gave it a full identity: its own logo, colours, type and a block system where every category is easy to recognise.',
       ],
       images: [
         { file: 'editor.png', caption: 'Block editor' },
